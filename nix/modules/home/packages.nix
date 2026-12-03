@@ -1,9 +1,4 @@
 { pkgs, lib, ... }:
-let
-  # Check if we're on a platform that supports certain packages
-  inherit (pkgs.stdenv.hostPlatform) isLinux;
-  isX86Linux = pkgs.stdenv.hostPlatform.system == "x86_64-linux";
-in
 {
   home.packages =
     with pkgs;
@@ -37,7 +32,6 @@ in
       dust
       delta
       vivid
-      trash-cli
       # Development languages & package managers
       devenv
       nodejs_24
@@ -51,11 +45,5 @@ in
       roots
 
     ]
-    ++ lib.optionals isLinux [
-      audacity
-    ]
-    # Platform-specific GUI applications
-    ++ lib.optionals isX86Linux [
-      telegram-desktop
-    ];
+    ++ lib.optional (!pkgs.stdenv.hostPlatform.isDarwin) trash-cli;
 }

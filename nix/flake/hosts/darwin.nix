@@ -5,7 +5,7 @@ let
     nix-darwin
     nix-homebrew
     home-manager
-    nix-secure-enclave-key
+    secure-enclave-key
     fish-na
     nix-index-database
     agent-skills
@@ -27,6 +27,8 @@ in
     inherit system;
 
     modules = [
+      { nixpkgs.pkgs = darwinPkgs; }
+
       nix-homebrew.darwinModules.nix-homebrew
       {
         nix-homebrew = {
@@ -48,17 +50,24 @@ in
       # Personal homebrew overrides (casks/masApps) — see personal.nix
       ../../modules/darwin/personal.nix
 
+      ../../modules/darwin/nh-clean.nix
+
+      ../../modules/darwin/ac-awake.nix
+
+      ../../modules/darwin/high-power-mode.nix
+
+      ../../modules/darwin/t3code-policy.nix
+
+      ../../modules/darwin/t3code-firewall.nix
+
       nix-index-database.darwinModules.nix-index
 
       home-manager.darwinModules.home-manager
       {
         home-manager = {
           backupFileExtension = "before-nix-secure-enclave-key";
-          useGlobalPkgs = false;
+          useGlobalPkgs = true;
           useUserPackages = true;
-          extraSpecialArgs = {
-            pkgs = darwinPkgs;
-          };
           users.${username} =
             {
               pkgs,
@@ -71,7 +80,7 @@ in
             in
             {
               imports = [
-                nix-secure-enclave-key.homeManagerModules.default
+                secure-enclave-key.homeManagerModules.default
 
                 agent-skills.homeManagerModules.default
                 inputs.nvimx.homeModules.nvimx
@@ -92,7 +101,6 @@ in
                   inherit local-skills agentSkillsLib skillRegistry;
                   homedir = darwinHomedir;
                   inherit system;
-                  nodePackages = import ../../packages/node { inherit pkgs; };
                 })
 
                 (import ../../modules/darwin {
@@ -107,7 +115,7 @@ in
                 })
               ];
 
-              programs.nix-secure-enclave-key = {
+              programs.secure-enclave-key = {
                 enable = true; # Install the package and configure SSH/Git integration.
                 identities = {
                   git-signing = {

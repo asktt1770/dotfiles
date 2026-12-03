@@ -9,7 +9,7 @@ entirely in [`default.nix`](default.nix) and name only what they change.
 
 The external display shows three containers at once. The built-in MacBook
 display overrides this to two containers. Chat and dictionary applications
-start narrow, while cmux starts at full column width on workspace 2.
+start narrow, while Ghostty starts at full column width on workspace 2.
 
 ## Modifier layers
 
@@ -20,7 +20,7 @@ modifier names.
 
 - CLAW44: hold `;`; tapping it still sends `;`. `Lang1` also provides Hyper
   while held, and `Lang2` provides Command. See the
-  [generated keymap](../../../../../keymap/claw44.pdf) for all layers.
+  [generated keymap](https://github.com/ryoppippi/qmk_userspace#layout) for all layers.
 - CLAW44: hold `S+D` for the Workspace layer.
 - CLAW44: [`karabiner.ts`](../../../../../karabiner/karabiner.ts) aliases
   `Workspace+Return` onto `Workspace+Tab`, so either key reaches
@@ -48,7 +48,7 @@ the same way.
 | Move column left/right          | `Hyper+←/→`     | `;` hold + `←/→`      | `;` hold + `←/→`     |
 | Reorder window down/up          | `Hyper+↓/↑`     | `;` hold + `↓/↑`      | `;` hold + `↓/↑`     |
 | Consume/expel window left/right | `Hyper+N/M`     | `;` hold + `N/M`      | `;` hold + `N/M`     |
-| Cycle column width presets      | `Hyper+Y/O`     | `;` hold + `Y/O`      | `;` hold + `Y/O`     |
+| Halve/double column width       | `Hyper+Y/O`     | `;` hold + `Y/O`      | `;` hold + `Y/O`     |
 | Resize window shorter/taller    | `Hyper+U/I`     | `;` hold + `U/I`      | `;` hold + `U/I`     |
 | Toggle near-full display width  | `Hyper+F`       | Lang1 hold + `F`      | `;` hold + `F`       |
 | Reset window height             | `Hyper+R`       | Lang1 hold + `R`      | `;` hold + `R`       |
@@ -56,9 +56,11 @@ the same way.
 | Toggle floating                 | `Hyper+D`       | Lang1 hold + `D`      | `;` hold + `D`       |
 | Open command palette            | `Hyper+Space`   | Lang1 hold + Space    | `;` hold + Space     |
 
-`Hyper+Y/O` step the focused column through the width presets in
-[`default.nix`](default.nix) — 25%, 33%, 50%, 66% — rather than by 10%, so a
-column lands on an exact width.
+`Hyper+Y/O` halve and double the focused column's width, stopping at 320pt and
+at the full display width rather than wrapping round like OmniWM's preset cycle.
+Karabiner handles them by running
+[`omniwm-span`](../../../../packages/omniwm-span/omniwm-span.sh), so OmniWM
+leaves its own `cycleSize` hotkeys unassigned.
 
 ## Workspace and display shortcuts
 
@@ -146,7 +148,7 @@ non-main display. With an external monitor set as the main display, that means
 opening the lid never pulls workspace 2 onto the built-in display. The
 assignment uses `type = "main"` / `type = "secondary"` rather than
 `specificDisplay`, so replacing the external monitor needs no configuration
-change. cmux opens on workspace 2.
+change. Ghostty opens on workspace 2.
 
 `Ctrl+Shift+←/→` (`Workspace+←/→` on the CLAW44) moves the focused window
 between the workspaces of a display. This moves only the window; the workspace

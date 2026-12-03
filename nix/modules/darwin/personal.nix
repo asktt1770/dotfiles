@@ -8,9 +8,8 @@ let
 in
 {
   imports = [
-    ./programs/claude-code
-    ./programs/cmux
     ./programs/neru
+    ./programs/t3code
   ];
 
   # Appended to upstream's taps and casks (list options merge by concatenation).

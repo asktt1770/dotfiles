@@ -13,7 +13,7 @@
 
 | 変更          | 内容                                                                                                      |
 | ------------- | --------------------------------------------------------------------------------------------------------- |
-| ターミナル    | **WezTerm を廃止 → cmux に移行**（`nix/modules/home/programs/cmux.nix`）                                  |
+| ターミナル    | **cmux を廃止 → Ghostty に戻し、エージェントのセッションは T3 Code で管理**（`ghostty.nix`, `t3code/`）   |
 | AI エイリアス | `cld`/`cldc` 廃止。`clc`（--continue）/ `cls1`（sonnet[1m]）追加。`clh` は skip-permissions 込みに        |
 | Claude skills | 6個 → **19個** に拡張                                                                                     |
 | git/gh        | worktree（`gwt`/`wtd`）、fzf連携、`gh-fork-sync`（fork一括同期）等を追加                                  |
@@ -333,39 +333,26 @@ gd origin/main...HEAD
 
 ---
 
-## ターミナル使い分け
+## ターミナルと T3 Code の使い分け
 
-|      | cmux（メイン）               | Ghostty（サブ）   |
-| ---- | ---------------------------- | ----------------- |
-| 役割 | 日常開発・AIエージェント統合 | SSH接続・軽量作業 |
+|      | Ghostty                      | T3 Code                                      |
+| ---- | ---------------------------- | -------------------------------------------- |
+| 役割 | 手元の作業（タブと分割のみ） | エージェントのスレッド・worktree・委譲を管理 |
 
-出典: `nix/modules/home/programs/cmux.nix`, `ghostty.nix`
+出典: `nix/modules/home/programs/ghostty.nix`, `nix/modules/home/programs/t3code/`。Ghostty から `t3o` で今のディレクトリを T3 Code で開く。
 
-### cmux キーバインド
+### Ghostty キーバインド
 
-出典: `cmux.nix` の `shortcuts.bindings`
+出典: `ghostty.nix` の `keybind`（それ以外は macOS デフォルト）
 
-| キー                          | 動作                     |
-| ----------------------------- | ------------------------ |
-| `Cmd+Shift+H/J/K/L`           | ペイン間フォーカス移動   |
-| `Cmd+z`                       | 分割ズームのトグル       |
-| `Cmd+s`                       | ワークスペースへ移動     |
-| `Cmd+Shift+F` / `Cmd+Shift+B` | サイドバータブ 次 / 前   |
-| `Cmd+L`                       | ブラウザのアドレスバーへ |
-| `Cmd+Shift+O`                 | ブラウザを開く           |
-| `Cmd+Ctrl+H`                  | フラッシュ（ペイン点滅） |
-
-cmux の特徴: Claude Code 統合（`claudeCodeIntegration`）、サイドバーに PR/ポート/進捗/SSH 表示、内蔵ブラウザでリンクを開く。
-
-### Ghostty キーバインド（macOSデフォルト）
-
-| キー                     | 動作                    |
-| ------------------------ | ----------------------- |
-| `Cmd+t` / `Cmd+w`        | 新規タブ / タブを閉じる |
-| `Cmd+Shift+]` / `[`      | 次 / 前のタブ           |
-| `Cmd+d` / `Cmd+Shift+d`  | 右に分割 / 下に分割     |
-| `Cmd+Alt+矢印` or `hjkl` | 分割間移動              |
-| `Cmd+Enter`              | フルスクリーン          |
+| キー                    | 動作                    |
+| ----------------------- | ----------------------- |
+| `Cmd+Shift+H/J/K/L`     | 分割間フォーカス移動    |
+| `Cmd+z`                 | 分割ズームのトグル      |
+| `Cmd+t` / `Cmd+w`       | 新規タブ / タブを閉じる |
+| `Cmd+Shift+]` / `[`     | 次 / 前のタブ           |
+| `Cmd+d` / `Cmd+Shift+d` | 右に分割 / 下に分割     |
+| `Cmd+Enter`             | フルスクリーン          |
 
 ---
 
@@ -373,38 +360,38 @@ cmux の特徴: Claude Code 統合（`claudeCodeIntegration`）、サイドバ�
 
 出典: `agents/skills/`（agent-skills-nix 経由で管理）
 
-| スキル                         | 用途                                |
-| ------------------------------ | ----------------------------------- |
-| `commit`                       | Conventional Commits でコミット作成 |
-| `create-commits-and-push`      | コミット作成 → push                 |
-| `create-pr`                    | ブランチ作成 → コミット → PR作成    |
-| `fix-ci`                       | CI失敗を自動診断・修正              |
-| `merge-main`                   | main ブランチをマージ               |
-| `pr-apply-review`              | PRレビュー指摘を適用                |
-| `session-summary-japanese`     | セッションを日本語で要約            |
-| `done`                         | セッションを閉じてよいか判定        |
-| `sweep`                        | 全セッションを棚卸し                |
-| `ask-coding-cli` / `review`    | 他ベンダーCLIに質問 / レビュー依頼  |
-| `council`                      | 複数視点で議論                      |
-| `focus` / `unfocus`            | cmux でメインタスクを固定・脱線防止 |
-| `cmux-debug`                   | cmux のデバッグ                     |
-| `missing-tools`                | 不足ツールの検出                    |
-| `nix-github-rate-limit`        | Nix の GitHub レート制限対処        |
-| `react-server-components`      | RSC ガイド                          |
-| `tdd`                          | テスト駆動開発                      |
-| `typescript-style`             | TypeScript スタイル                 |
-| `vitest-testing`               | Vitest テスト                       |
-| `you-might-not-need-an-effect` | React useEffect 削減                |
-| `skill-creator`                | 新スキル作成                        |
+| スキル                    | 用途                                     |
+| ------------------------- | ---------------------------------------- |
+| `commit`                  | Conventional Commits でコミット作成      |
+| `create-pr`               | ブランチ作成 → コミット → PR作成         |
+| `fix-ci`                  | CI失敗を自動診断・修正                   |
+| `merge-main`              | main ブランチをマージ                    |
+| `address-pr-review`       | PRレビュー指摘を適用                     |
+| `japanese-summary`        | セッションを日本語で要約                 |
+| `done`                    | セッションを閉じてよいか判定             |
+| `research`                | Codex に調査を委譲して検証               |
+| `ask-other-agent`         | 他ベンダーCLIに質問                      |
+| `review-loop`             | 他ベンダーのモデルが承認するまでレビュー |
+| `t3-delegate`             | T3 Code で子スレッドに委譲               |
+| `worktree`                | git-wt で worktree と PR を管理          |
+| `clean-storage`           | ディスク容量をまとめて解放               |
+| `report-upstream-bug`     | 最小再現を作り upstream に報告           |
+| `missing-tools`           | 不足ツールの検出                         |
+| `nix-github-rate-limit`   | Nix の GitHub レート制限対処             |
+| `react-server-components` | RSC ガイド                               |
+| `tdd`                     | テスト駆動開発                           |
+| `typescript`              | TypeScript スタイル                      |
+| `vitest`                  | Vitest テスト                            |
+| `useeffect`               | React useEffect 削減                     |
+| `edit-skills`             | スキル・共通指示の作成と保守             |
 
 ---
 
 ## 日常ワークフロー
 
 ```
-1. cmux 起動
+1. Ghostty 起動
 2. ghq + fzf でリポジトリ選択 (Ctrl+G)
-3. Neovim 起動 (v)
-4. 作業（cmux 内で Claude Code 統合を活用）
+3. Neovim 起動 (v)、エージェントに任せる作業は t3o で T3 Code に渡す
 5. lazygit でコミット (lzg) または Claude Code (/commit)
 ```

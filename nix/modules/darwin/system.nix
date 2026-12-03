@@ -11,10 +11,44 @@ let
   # so use that here or chsh silently fails and the login shell stays unchanged.
   fishPath = "/run/current-system/sw/bin/fish";
 in
-{
-  # Allow unfree packages
-  nixpkgs.config.allowUnfree = true;
+{ config, ... }:
+let
+  inherit (config.homebrew) onActivation;
 
+  # nix-darwin runs `brew bundle` from activation as root through
+  # `sudo --user`, so every sudo Homebrew needs for a cask lands on a fresh pty
+  # whose timestamp the caller's authentication does not cover. `nix run
+  # .#switch` runs this as the user after activation instead.
+  brewBundle = pkgs.writeShellScript "brew-bundle" ''
+    export PATH=${config.homebrew.prefix}/bin:${lib.makeBinPath [ pkgs.mas ]}:$PATH
+    ${lib.optionalString (!onActivation.autoUpdate) "export HOMEBREW_NO_AUTO_UPDATE=1"}
+    ${lib.concatLines (
+      lib.mapAttrsToList (name: value: "export ${name}=${lib.escapeShellArg value}") onActivation.extraEnv
+    )}
+    if ! command -v brew >/dev/null; then
+      echo "error: Homebrew is not installed" >&2
+      exit 1
+    fi
+
+    brew bundle --file=${pkgs.writeText "Brewfile" config.homebrew.brewfile} ${
+      lib.escapeShellArgs (
+        lib.optional (!onActivation.upgrade) "--no-upgrade"
+        ++ lib.optional (onActivation.cleanup == "uninstall") "--force-cleanup"
+        ++ lib.optionals (onActivation.cleanup == "zap") [
+          "--zap"
+          "--force-cleanup"
+        ]
+        ++ onActivation.extraFlags
+      )
+    }
+
+    # Arto comes from a third-party tap and is not notarised.
+    if [ -e /Applications/Arto.app ]; then
+      xattr -dr com.apple.quarantine /Applications/Arto.app 2>/dev/null || true
+    fi
+  '';
+in
+{
   # nix-darwin's HTML manual builder passes `--sidebar-depth` to
   # `nixos-render-docs manual html`, but the current nixpkgs revision ships a
   # `nixos-render-docs` that rejects that flag, so `darwin-manual-html` fails
@@ -40,6 +74,8 @@ in
         "root"
         username
       ];
+      min-free = 10 * 1024 * 1024 * 1024;
+      max-free = 50 * 1024 * 1024 * 1024;
     };
   };
 
@@ -56,7 +92,15 @@ in
     # Set primary user for homebrew
     primaryUser = username;
 
-    activationScripts.homebrew.text = lib.mkBefore ''
+    systemBuilderCommands = ''
+      ln -s ${brewBundle} $out/brew-bundle
+    '';
+
+    # Only the root-side preparation stays here; `brewBundle` does the rest. nix-homebrew links
+    # bin/brew into the store from this same script, so its setup has to stay too.
+    activationScripts.homebrew.text = lib.mkForce ''
+      ${config.system.activationScripts.setup-homebrew.text}
+
       if ! /usr/sbin/pkgutil --pkg-info com.apple.pkg.RosettaUpdateAuto >/dev/null 2>&1; then
         /usr/sbin/softwareupdate --install-rosetta --agree-to-license
       fi
@@ -65,27 +109,12 @@ in
       if [ -x "$xcodebuild" ] && ! "$xcodebuild" -license check >/dev/null 2>&1; then
         "$xcodebuild" -license accept
       fi
-
-      if [ -t 0 ]; then
-        /usr/bin/sudo --user=${username} --set-home /usr/bin/sudo --validate
-      fi
     '';
 
     # Set user shell on activation
     activationScripts.postActivation.text = ''
       echo "Setting login shell to fish..."
       sudo chsh -s ${fishPath} ${username} || true
-
-      # Remove quarantine attribute from Arto.app (third-party tap)
-      if [ -e "/Applications/Arto.app" ]; then
-        echo "Removing quarantine from Arto.app..."
-        xattr -dr com.apple.quarantine /Applications/Arto.app 2>/dev/null || true
-      fi
-
-      # Stay awake on AC power so T3 Code remains reachable through T3 Connect
-      # while the screen is locked; battery keeps the default so an unplugged
-      # laptop still sleeps.
-      /usr/bin/pmset -c sleep 0
     '';
 
     activationScripts.userDefaults.text = lib.mkAfter ''
@@ -262,6 +291,15 @@ in
   # Add fish to system shells
   environment.shells = [ pkgs.fish ];
 
+  # Fish is the login shell, so nothing has set up the Nix environment before
+  # it starts. The nixpkgs fish binary sources nix-darwin's preinit file, which
+  # applies setEnvironment natively; babelfish translates it at build time, so
+  # no bash runs at shell startup.
+  programs.fish = {
+    enable = true;
+    useBabelfish = true;
+  };
+
   # Font configuration
   fonts = {
     packages = with pkgs; [
@@ -286,8 +324,10 @@ in
     };
 
     taps = [
+      "anomalyco/tap"
+      "ardia-browser/tap"
       "arto-app/tap"
-      "typewhisper/tap"
+      "dupinapp/tap"
     ];
 
     brews = [
@@ -296,8 +336,9 @@ in
 
     casks = [
       "1password"
-      "alfred"
+      "anomalyco/tap/hex"
       "arc"
+      "ardia-browser/tap/ardia"
       "arto-app/tap/arto"
       "audacity"
       "blackhole-16ch"
@@ -306,9 +347,10 @@ in
       "cleanshot"
       "claude"
       "cotypist"
-      "cmux"
       "cloudflare-warp"
       "discord"
+      "dupinapp/tap/dupin@nightly"
+      "ghostty"
       "google-chrome"
       "google-drive"
       "grok-bot"
@@ -318,8 +360,7 @@ in
       "orbstack"
       "raycast"
       "steam"
-      "t3-code"
-      "typewhisper/tap/typewhisper"
+      "t3-code@nightly"
     ];
 
     masApps = {
@@ -327,7 +368,6 @@ in
       "Accelerate" = 1459809092;
       "Actions" = 1586435171;
       "AdGuard for Safari" = 1440147259;
-      "Amphetamine" = 937984704;
       "Blackmagic Disk Speed Test" = 425264550;
       "Command X" = 6448461551;
       "Consent-O-Matic" = 1606897889;

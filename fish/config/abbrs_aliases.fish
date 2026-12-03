@@ -60,6 +60,12 @@ abbr -a dv devenv
 abbr -a pbc pbcopy
 abbr -a pbp pbpaste
 
+# claude: $HOME rather than ~, since fish does not expand ~ after VAR=.
+abbr -a claude0 'CLAUDE_CONFIG_DIR=$HOME/.config/claude-personal-0 claude'
+abbr -a cl0 'CLAUDE_CONFIG_DIR=$HOME/.config/claude-personal-0 claude'
+abbr -a claude1 'CLAUDE_CONFIG_DIR=$HOME/.config/claude-personal-1 claude'
+abbr -a cl1 'CLAUDE_CONFIG_DIR=$HOME/.config/claude-personal-1 claude'
+
 # git configs
 abbr -a g git
 abbr -a ga 'git add'
@@ -154,6 +160,7 @@ abbr -a clf claude --model fable
 abbr -a oc opencode
 abbr -a cx codex
 abbr -a ca cursor-agent
+abbr -a t3o 't3 app .'
 
 # misc
 abbr -a n -f _na

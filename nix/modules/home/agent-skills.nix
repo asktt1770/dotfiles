@@ -19,21 +19,107 @@ let
   # and depth filter.
   externalSources = agentSkillsLib.sourcesFromLock skillRegistry;
 
+  localSkillsDir = "${local-skills}/agents/skills";
+
   localSkillNames =
-    if local-skills == null then
-      [ ]
-    else
-      lib.filter (name: name != "web-fetch") (
-        builtins.attrNames (builtins.readDir "${local-skills}/agents/skills")
+    if local-skills == null then [ ] else builtins.attrNames (builtins.readDir localSkillsDir);
+
+  # `metadata.agents` in a local SKILL.md lists the targets that receive it.
+  # Nix cannot parse YAML, so only the one-line flow form
+  # `  agents: [claude, agents]` is read; any other spelling fails evaluation
+  # rather than silently installing the skill everywhere.
+  skillAgents =
+    name:
+    let
+      lines = lib.splitString "\n" (builtins.readFile "${localSkillsDir}/${name}/SKILL.md");
+      body = lib.drop 1 lines;
+      frontmatterEnd = lib.lists.findFirstIndex (line: line == "---") null body;
+      frontmatter =
+        if lib.head lines == "---" && frontmatterEnd != null then lib.take frontmatterEnd body else [ ];
+      metadataStart = lib.lists.findFirstIndex (line: line == "metadata:") null frontmatter;
+      afterMetadata = if metadataStart == null then [ ] else lib.drop (metadataStart + 1) frontmatter;
+      metadataEnd = lib.lists.findFirstIndex (
+        line: builtins.match "[[:space:]].*" line == null
+      ) (builtins.length afterMetadata) afterMetadata;
+      agentsLines = lib.filter (line: builtins.match "[[:space:]]+agents:.*" line != null) (
+        lib.take metadataEnd afterMetadata
       );
+      parsed = builtins.match "[[:space:]]+agents:[[:space:]]*\\[([^]]*)]" (lib.head agentsLines);
+      names = lib.filter (agent: agent != "") (map lib.trim (lib.splitString "," (lib.head parsed)));
+      fail = reason: throw "agent-skills: ${name}/SKILL.md metadata.agents ${reason}";
+    in
+    if agentsLines == [ ] then
+      null
+    else if builtins.length agentsLines > 1 then
+      fail "is declared more than once"
+    else if parsed == null then
+      fail "must be a one-line list such as [claude, agents]"
+    else if !lib.all (agent: builtins.match "[A-Za-z0-9_-]+" agent != null) names then
+      fail "entries must be bare target names"
+    else
+      names;
+
+  # Agents post comments as a step of other work, which the upstream
+  # description never matches, so it names those cases. The bot-command line
+  # matches the escape in agent-hooks/require-attribution.nu.
+  leavingPrComments =
+    original:
+    let
+      upstream = "description: Use whenever leaving comments on GitHub.";
+    in
+    assert lib.assertMsg (lib.hasInfix upstream original)
+      "agent-skills: tstack leaving-pr-comments description changed; update its transform";
+    lib.trim (
+      builtins.replaceStrings
+        [ upstream ]
+        [
+          "description: Use before posting any GitHub comment, review, or reply, including through `gh api` or as a step of another skill."
+        ]
+        original
+    )
+    + "\n\n"
+    + ''
+      A comment that is only a bot command, such as `@coderabbitai review`, is
+      posted bare, prefixed with `GH_COMMENT_VERBATIM=1` for the hook.
+    '';
 in
 {
+  # Explicit rather than skills.enable: only explicit skills can carry the
+  # per-target `agents` allowlist.
+  imports = [
+    {
+      programs.agent-skills.skills.explicit = lib.genAttrs localSkillNames (name: {
+        from = "local";
+        path = name;
+        agents = skillAgents name;
+      });
+    }
+    {
+      # tstack's file-pr and sol-loop are not installed: create-pr and
+      # review-loop do their jobs here, so references to them are renamed.
+      programs.agent-skills.skills.explicit =
+        lib.genAttrs [ "babysit-pr" "full-send" "full-stop" "leaving-pr-comments" "modernize" "takeover" ]
+          (name: {
+            from = "tstack";
+            path = name;
+            transform =
+              { original, ... }:
+              let
+                renamed =
+                  builtins.replaceStrings [ "`file-pr`" "`sol-loop`" ] [ "`create-pr`" "`review-loop`" ]
+                    original;
+              in
+              if name == "leaving-pr-comments" then leavingPrComments renamed else renamed;
+          });
+    }
+  ];
+
   programs.agent-skills = {
     enable = true;
 
     # External sources come from the pin registry; only this repo's own skills
-    # stay a direct path. `local` keeps bare IDs because skills.enable selects
-    # it by plain name.
+    # stay a direct path. `local` keeps bare IDs because skills.explicit names
+    # its skills by plain name.
     sources = externalSources // {
       local = {
         path = local-skills;
@@ -41,8 +127,6 @@ in
         filter.maxDepth = 1;
       };
     };
-
-    skills.enable = localSkillNames;
 
     skills.explicit.ast-grep =
       let
@@ -74,53 +158,35 @@ in
       };
 
     skills.explicit.web-fetch = {
-      from = "local";
-      path = "web-fetch";
       packages = [
         pkgs.llm-agents.ax
         pkgs.llm-agents.tgrab
+        (pkgs.writeShellApplication {
+          name = "youtube-transcribe";
+          runtimeInputs = with pkgs; [
+            coreutils
+            curl
+            deno
+            ffmpeg-headless
+            whisper-cpp
+            yt-dlp
+          ];
+          text = builtins.readFile ./scripts/youtube-transcribe.sh;
+        })
       ];
       rewriteCommands = false;
-    };
-
-    skills.explicit.cmux = {
-      from = "cmux";
-      path = "cmux";
-    };
-
-    skills.explicit.cmux-workspace = {
-      from = "cmux";
-      path = "cmux-workspace";
-    };
-
-    skills.explicit.cmux-settings = {
-      from = "cmux";
-      path = "cmux-settings";
-    };
-
-    skills.explicit.cmux-customization = {
-      from = "cmux";
-      path = "cmux-customization";
-    };
-
-    skills.explicit.cmux-diagnostics = {
-      from = "cmux";
-      path = "cmux-diagnostics";
-    };
-
-    skills.explicit.cmux-browser = {
-      from = "cmux";
-      path = "cmux-browser";
-    };
-
-    skills.explicit.cmux-markdown = {
-      from = "cmux";
-      path = "cmux-markdown";
     };
 
     skills.explicit.gh-stack = {
       from = "gh-stack";
       path = "gh-stack";
+    };
+
+    # The binary comes from ai-tools.nix via the t3-limits flake input, so the
+    # skill's plain `t3-limits` commands resolve on PATH.
+    skills.explicit.t3-limits = {
+      from = "t3-limits";
+      path = "t3-limits";
     };
 
     skills.explicit.agent-browser =
@@ -168,6 +234,16 @@ in
       claude = {
         enable = true;
         dest = ".config/claude/skills";
+        structure = "link";
+      };
+      claude-personal-0 = {
+        enable = true;
+        dest = ".config/claude-personal-0/skills";
+        structure = "link";
+      };
+      claude-personal-1 = {
+        enable = true;
+        dest = ".config/claude-personal-1/skills";
         structure = "link";
       };
     };

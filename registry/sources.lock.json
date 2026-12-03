@@ -38,25 +38,6 @@
 			},
 			"subdir": "ast-grep/skills"
 		},
-		"cmux": {
-			"filter": {
-				"maxDepth": 1,
-				"nameRegex": null
-			},
-			"idPrefix": "cmux",
-			"pin": {
-				"at": null,
-				"branch": "main",
-				"owner": "manaflow-ai",
-				"preReleases": false,
-				"releasePrefix": null,
-				"repo": "cmux",
-				"submodules": false,
-				"type": "github",
-				"versionUpperBound": null
-			},
-			"subdir": "skills"
-		},
 		"gh-stack": {
 			"filter": {
 				"maxDepth": 1,
@@ -75,61 +56,112 @@
 				"versionUpperBound": null
 			},
 			"subdir": "skills"
+		},
+		"t3-limits": {
+			"filter": {
+				"maxDepth": 1,
+				"nameRegex": null
+			},
+			"idPrefix": "t3-limits",
+			"pin": {
+				"at": null,
+				"branch": "main",
+				"owner": "ryoppippi",
+				"preReleases": false,
+				"releasePrefix": null,
+				"repo": "t3-limits",
+				"submodules": false,
+				"type": "github",
+				"versionUpperBound": null
+			},
+			"subdir": "skills"
+		},
+		"tstack": {
+			"filter": {
+				"maxDepth": 1,
+				"nameRegex": null
+			},
+			"idPrefix": "tstack",
+			"pin": {
+				"at": null,
+				"branch": "main",
+				"owner": "t3dotgg",
+				"preReleases": false,
+				"releasePrefix": null,
+				"repo": "tstack",
+				"submodules": false,
+				"type": "github",
+				"versionUpperBound": null
+			},
+			"subdir": "skills"
 		}
 	},
 	"npins": {
 		"pins": {
 			"agent-browser": {
 				"branch": "main",
-				"hash": "sha256-DachbA1H6nDaAt5I8K/6qDdI8ixraY6L7sAG+YkUL7M=",
+				"hash": "sha256-KlsTbsFarWNrUW5FqLlyJV1gFfkDqMF4vuaaEUxOHtU=",
 				"repository": {
 					"owner": "vercel-labs",
 					"repo": "agent-browser",
 					"type": "GitHub"
 				},
-				"revision": "fd93075e55a21a47fcb36d7433361daa867a0580",
+				"revision": "e1723082258b6ff7f8ee9ba1e681ea872d128e43",
 				"submodules": false,
 				"type": "Git",
-				"url": "https://github.com/vercel-labs/agent-browser/archive/fd93075e55a21a47fcb36d7433361daa867a0580.tar.gz"
+				"url": "https://github.com/vercel-labs/agent-browser/archive/e1723082258b6ff7f8ee9ba1e681ea872d128e43.tar.gz"
 			},
 			"ast-grep": {
 				"branch": "main",
-				"hash": "sha256-dORqiMdFOUQVEF6wn1IZiTIcslzO+441A0GZP4KNcOQ=",
+				"hash": "sha256-HFZVX/UYsct8EMtkczBGJNr9RjjDz77zY6SHS1WlKkc=",
 				"repository": {
 					"owner": "ast-grep",
 					"repo": "claude-skill",
 					"type": "GitHub"
 				},
-				"revision": "f2175aff21f20cfb8e2db30c28febeb3a2d42b61",
+				"revision": "0613dc7f82bbfb3b557380b54726b92f73358460",
 				"submodules": false,
 				"type": "Git",
-				"url": "https://github.com/ast-grep/claude-skill/archive/f2175aff21f20cfb8e2db30c28febeb3a2d42b61.tar.gz"
-			},
-			"cmux": {
-				"branch": "main",
-				"hash": "sha256-B62FCY0JU4LIfsWe8UMHQse5nWiQaDcpXU+p6eRNnmY=",
-				"repository": {
-					"owner": "manaflow-ai",
-					"repo": "cmux",
-					"type": "GitHub"
-				},
-				"revision": "e9c04cc25750289de1b903b997a232f3eb95607b",
-				"submodules": false,
-				"type": "Git",
-				"url": "https://github.com/manaflow-ai/cmux/archive/e9c04cc25750289de1b903b997a232f3eb95607b.tar.gz"
+				"url": "https://github.com/ast-grep/claude-skill/archive/0613dc7f82bbfb3b557380b54726b92f73358460.tar.gz"
 			},
 			"gh-stack": {
 				"branch": "main",
-				"hash": "sha256-Mq4jAqeSHDuCiDYSa40okrq06UhC3dZGjgCXJKMbgzU=",
+				"hash": "sha256-qc+uhjFA9X1GdoAwkSzSYJ5FWva30KiCyeUMaKw5e/c=",
 				"repository": {
 					"owner": "github",
 					"repo": "gh-stack",
 					"type": "GitHub"
 				},
-				"revision": "29a36d314be664583705f18e41cebdf2b61ad514",
+				"revision": "b1bfce9e51d0cd92fc23efd6ecb37ff68139e7db",
 				"submodules": false,
 				"type": "Git",
-				"url": "https://github.com/github/gh-stack/archive/29a36d314be664583705f18e41cebdf2b61ad514.tar.gz"
+				"url": "https://github.com/github/gh-stack/archive/b1bfce9e51d0cd92fc23efd6ecb37ff68139e7db.tar.gz"
+			},
+			"t3-limits": {
+				"branch": "main",
+				"hash": "sha256-tJ8uCrs/qA4awXlqYYVe8ViywUyEUjnOeYSANjZuGi0=",
+				"repository": {
+					"owner": "ryoppippi",
+					"repo": "t3-limits",
+					"type": "GitHub"
+				},
+				"revision": "3918559d9f7ba8d7caed113482ae7370c6194726",
+				"submodules": false,
+				"type": "Git",
+				"url": "https://github.com/ryoppippi/t3-limits/archive/3918559d9f7ba8d7caed113482ae7370c6194726.tar.gz"
+			},
+			"tstack": {
+				"branch": "main",
+				"hash": "sha256-1N0fxvcM44NcGOZeYJiX/EAJuI9GoAj5rEXmu7mJc3w=",
+				"repository": {
+					"owner": "t3dotgg",
+					"repo": "tstack",
+					"type": "GitHub"
+				},
+				"revision": "11e37a74d0a6868c121cd0910ab2b3bd9873b92a",
+				"submodules": false,
+				"type": "Git",
+				"url": "https://github.com/t3dotgg/tstack/archive/11e37a74d0a6868c121cd0910ab2b3bd9873b92a.tar.gz"
 			}
 		},
 		"version": 8
