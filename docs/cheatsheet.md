@@ -369,6 +369,7 @@ gd origin/main...HEAD
 | `address-pr-review`       | PRレビュー指摘を適用                     |
 | `japanese-summary`        | セッションを日本語で要約                 |
 | `done`                    | セッションを閉じてよいか判定             |
+| `focus` / `unfocus`       | cmux ワークスペースに優先度と目標を表示  |
 | `research`                | Codex に調査を委譲して検証               |
 | `ask-other-agent`         | 他ベンダーCLIに質問                      |
 | `review-loop`             | 他ベンダーのモデルが承認するまでレビュー |
