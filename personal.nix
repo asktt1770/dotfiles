@@ -61,5 +61,13 @@
     # here; claudeAgent is the ~/.config/claude profile this fork uses.
     defaultModelSelection.instanceId = "claudeAgent";
     branchNamePrefix = "asktt1770";
+
+    # Upstream's labels and extra profiles describe its owner's accounts; this
+    # fork signs in to ~/.config/claude only.
+    providerInstances = {
+      claudeAgent.displayName = "Claude";
+      claudePersonal0.enabled = false;
+      claudePersonal1.enabled = false;
+    };
   };
 }
