@@ -15,6 +15,8 @@
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs?ref=nixos-unstable";
 
+    nixpkgs-gifski.url = "github:nixos/nixpkgs/4fe25e12eb9f4c744966dd3de5a05246cf098601";
+
     flake-parts.url = "github:hercules-ci/flake-parts";
 
     nix-darwin = {
@@ -41,10 +43,10 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    nix-secure-enclave-key = {
-      url = "github:ryoppippi/nix-secure-enclave-key";
+    # nixpkgs is not followed, so the package comes from the ryoppippi.cachix.org build.
+    secure-enclave-key = {
+      url = "github:x-ryoppippi/secure-enclave-key";
       inputs.flake-parts.follows = "flake-parts";
-      inputs.nixpkgs.follows = "nixpkgs";
     };
 
     nix-bun = {
@@ -73,7 +75,21 @@
 
     gh-nippou = {
       url = "github:ryoppippi/gh-nippou";
-      inputs.nixpkgs.follows = "nixpkgs";
+      inputs = {
+        nixpkgs.follows = "nixpkgs";
+        flake-parts.follows = "flake-parts";
+        git-hooks.follows = "git-hooks";
+        treefmt-nix.follows = "treefmt-nix";
+      };
+    };
+
+    t3-limits = {
+      url = "github:ryoppippi/t3-limits";
+      inputs = {
+        nixpkgs.follows = "nixpkgs";
+        flake-parts.follows = "flake-parts";
+        treefmt-nix.follows = "treefmt-nix";
+      };
     };
 
     brew-nix = {

@@ -1,4 +1,6 @@
 {
+  config,
+  lib,
   pkgs,
   omniwmLib,
   ...
@@ -12,6 +14,29 @@ let
   };
 in
 {
+  # Since OmniWM 0.8 the bar's layout comes from the shell style, whose
+  # [workspaceBar] wins over settings.toml. The bundled Default style runs at
+  # full width over the menu bar, and a full-width bar anywhere but below the
+  # menu bar switches macOS' menu bar to always auto-hide, losing the native app
+  # menus and status items. Keep the pre-0.8 bar instead: compact, overlapping
+  # the menu bar, and showing only the workspaces, so the native menus and
+  # status items stay beside it. The bundled style is rewritten on every OmniWM
+  # update, so override it from the user layer instead of editing it.
+  xdg.configFile."omniwm/shell/shell.toml".source =
+    (pkgs.formats.toml { }).generate "omniwm-shell.toml"
+      {
+        profiles.default = {
+          leading = [ "workspaces" ];
+          center = [ ];
+          trailing = [ ];
+          workspaceBar = {
+            position = "overlappingMenuBar";
+            fullWidth = false;
+            reserveLayoutSpace = false;
+          };
+        };
+      };
+
   programs.omniwm = {
     enable = true;
     package = pkgs.omniwm;
@@ -60,20 +85,20 @@ in
 
       niri = {
         centerFocusedColumn = "onOverflow";
-        # The extra 0.25 preset is the width the chat applications start at.
+        # The extra 0.2 preset is the width the chat applications start at.
         containerPrimarySpanPresets = [
-          0.25
+          0.2
           0.3333333333333333
           0.5
           0.6666666666666666
         ];
+        defaultContainerPrimarySpan = 0.25;
         infiniteLoop = true;
         visibleContainerCount = 3;
       };
 
       overview.backdrop.alpha = 1.0;
 
-      # Ghostty is the terminal here, launched by cmux rather than by OmniWM.
       quakeTerminal.enabled = false;
 
       statusBar = {
@@ -111,7 +136,7 @@ in
           minHeight = 400.0;
           minWidth = 500.0;
         })
-        (omniwmLib.appRule "com.cmuxterm.app" {
+        (omniwmLib.appRule "com.mitchellh.ghostty" {
           assignToWorkspace = "2";
           initialContainerPrimarySpan = 1.0;
           minHeight = 400.0;
@@ -150,13 +175,9 @@ in
           minWidth = 800.0;
         })
         (omniwmLib.appRule "com.hnc.Discord" {
-          initialContainerPrimarySpan = 0.25;
+          initialContainerPrimarySpan = 0.2;
           minHeight = 200.0;
           minWidth = 320.0;
-        })
-        (omniwmLib.appRule "com.mitchellh.ghostty" {
-          minHeight = 48.0;
-          minWidth = 90.0;
         })
         (omniwmLib.appRule "com.microsoft.Outlook" {
           minHeight = 650.0;
@@ -166,6 +187,10 @@ in
         (omniwmLib.appRule "jp.naver.line.mac" narrowCompanion)
         (omniwmLib.appRule "com.tinyspeck.slackmacgap" (narrowCompanion // { minHeight = 600.0; }))
         (omniwmLib.appRule "com.apple.Dictionary" narrowCompanion)
+        (omniwmLib.appRule "com.apple.finder" { layout = "float"; })
+        (omniwmLib.appRule "anomaly.hex" { layout = "float"; })
+        (omniwmLib.appRule "com.1password.1password" { layout = "float"; })
+        (omniwmLib.appRule "com.apple.Passwords" { layout = "float"; })
       ];
 
       # Everything within one workspace lives on Hyper. Everything that crosses
@@ -186,15 +211,15 @@ in
         "moveWindowDown" = "Hyper+Down Arrow";
         "moveWindowUp" = "Hyper+Up Arrow";
 
-        # Stepping through the span presets lands on exact widths such as 25%
-        # and 50%, which 10% steps from a third never reach. The 10% steps are
+        # Hyper+Y/O halve and double the column width through omniwm-span in
+        # karabiner.ts, since the preset cycle wraps round. The 10% steps are
         # unassigned so their Option+Minus/Equal defaults stay typeable.
-        "cycleSizeBackward" = "Hyper+Y";
-        "cycleSizeForward" = "Hyper+O";
-        "setContainerPrimarySpan.decrease10Percent" = "Unassigned";
-        "setContainerPrimarySpan.increase10Percent" = "Unassigned";
-        "setWindowSecondarySpan.decrease10Percent" = "Hyper+U";
-        "setWindowSecondarySpan.increase10Percent" = "Hyper+I";
+        "cycleSizeBackward" = "Unassigned";
+        "cycleSizeForward" = "Unassigned";
+        "resizeContainerPrimarySpan.shrink" = "Unassigned";
+        "resizeContainerPrimarySpan.grow" = "Unassigned";
+        "resizeWindowSecondarySpan.shrink" = "Hyper+U";
+        "resizeWindowSecondarySpan.grow" = "Hyper+I";
         "resetWindowSecondarySpan" = "Hyper+R";
         "toggleContainerFullPrimarySpan" = "Hyper+F";
         "toggleColumnTabbed" = "Hyper+T";
@@ -216,4 +241,9 @@ in
       };
     };
   };
+
+  # The module launches OmniWM from the store; mkLoginAgent in ../../packages.nix
+  # explains why that blocks garbage collection.
+  launchd.agents.omniwm.config.Program =
+    lib.mkForce "${config.home.homeDirectory}/${config.targets.darwin.copyApps.directory}/OmniWM.app/Contents/MacOS/OmniWM";
 }

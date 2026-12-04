@@ -24,7 +24,9 @@ const QUADRANTS = {
 def cmux-run [args: list<string>]: nothing -> string {
     let result = ^cmux ...$args | complete
     if $result.exit_code != 0 {
-        error make {msg: $"cmux ($args | str join ' ') failed: ($result.stderr | str trim)"}
+        error make {
+            msg: $"cmux ($args | str join ' ') failed: ($result.stderr | str trim)"
+        }
     }
     $result.stdout
 }
@@ -33,7 +35,9 @@ def cmux-run [args: list<string>]: nothing -> string {
 # explicitly, so the verification reads the same workspace the writes hit.
 def caller []: nothing -> record {
     if ($env.CMUX_WORKSPACE_ID? | is-empty) {
-        error make {msg: 'Not inside cmux ($CMUX_WORKSPACE_ID is unset): there is no workspace to mark.'}
+        error make {
+            msg: 'Not inside cmux ($CMUX_WORKSPACE_ID is unset): there is no workspace to mark.'
+        }
     }
     cmux-run [identify --json] | from json | get caller
 }
@@ -47,7 +51,9 @@ def workspace [target: record]: nothing -> record {
     | where ref == $target.workspace_ref
 
     if ($found | is-empty) {
-        error make {msg: $"Workspace ($target.workspace_ref) not found in ($target.window_ref)."}
+        error make {
+            msg: $"Workspace ($target.workspace_ref) not found in ($target.window_ref)."
+        }
     }
     $found | first
 }
@@ -125,7 +131,9 @@ def "main set" [
     let key = $quadrant | str uppercase
     let style = $QUADRANTS | get -o $key
     if $style == null {
-        error make {msg: $"Unknown quadrant '($quadrant)'. Use one of: ($QUADRANTS | columns | str join ', ')."}
+        error make {
+            msg: $"Unknown quadrant '($quadrant)'. Use one of: ($QUADRANTS | columns | str join ', ')."
+        }
     }
 
     let goal = $goal | str trim | str replace --regex $"^($GOAL_PREFIX)\\s*" ''
@@ -149,7 +157,9 @@ def "main set" [
     # cmux may normalise the hex case, so compare against what it reports.
     let applied = verify $target {pinned: $style.pin, description: $description}
     if ($applied.color | default '' | str uppercase) != $style.color {
-        error make {msg: $"cmux did not apply the colour — expected ($style.color), got ($applied.color | to json --raw)"}
+        error make {
+            msg: $"cmux did not apply the colour — expected ($style.color), got ($applied.color | to json --raw)"
+        }
     }
 
     $applied | insert quadrant $key | to json --raw | print

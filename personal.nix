@@ -22,6 +22,9 @@
     extraCasks = [
       "alt-tab"
       "brave-browser"
+      # Upstream dropped cmux for Ghostty + T3 Code; kept here to use alongside
+      # T3 Code while migrating to it.
+      "cmux"
       "y3owk1n/tap/neru"
       "stats"
       "tailscale-app"
@@ -51,13 +54,12 @@
     };
   };
 
-  # cmux.json keys deep-merged over upstream's settings (see
-  # nix/modules/darwin/programs/cmux). Keys follow the cmux.json schema.
-  cmux.settings = {
-    # The sidebar otherwise shows up to 12 lines of the last agent reply under
-    # each workspace, crowding the others out of view. A one-line limit only
-    # truncates to the first sentence, and the unread ring and badge already
-    # signal a waiting agent, so the text is hidden entirely.
-    sidebar.showNotificationMessage = false;
+  # T3 Code settings.json keys deep-merged over upstream's after it writes them
+  # (see nix/modules/darwin/programs/t3code).
+  t3code.settings = {
+    # Upstream defaults to its second Claude account, which is never signed in
+    # here; claudeAgent is the ~/.config/claude profile this fork uses.
+    defaultModelSelection.instanceId = "claudeAgent";
+    branchNamePrefix = "asktt1770";
   };
 }

@@ -10,6 +10,7 @@ in
     ./pkgs.nix
     ./writers.nix
     ./formatter.nix
+    ./checks.nix
     ./apps
     ./hosts
   ];
@@ -36,6 +37,9 @@ in
           gh-user-stars
           gh-triage
           ;
+      }
+      // lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
+        inherit (pkgs) audio-priority-bar;
       };
     };
 }

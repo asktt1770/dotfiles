@@ -4,7 +4,6 @@
   config,
   dotfilesDir,
   helpers,
-  nodePackages ? null,
   fish-na,
   ...
 }:
@@ -70,7 +69,10 @@
     # Java (OpenJDK with JAVA_HOME)
     ./java.nix
 
-    # nh: Nix helper CLI with automatic periodic cleanup
+    # kache: Rust compiler cache shared across worktrees through APFS clones
+    ./kache.nix
+
+    # nh: Nix helper CLI (periodic cleanup runs as root in darwin/nh-clean.nix)
     ./nh.nix
 
     # Neovim configuration
@@ -81,7 +83,6 @@
         config
         dotfilesDir
         helpers
-        nodePackages
         ;
     })
 
@@ -98,19 +99,11 @@
         ;
     })
 
-    # cmux terminal configuration
-    (import ./cmux {
-      inherit pkgs lib;
-    })
-
     # Bat configuration
     ./bat.nix
 
     # Direnv configuration with nix-direnv
     ./direnv.nix
-
-    # EFM Language Server: config plus the formatters/linters it invokes
-    ./efm-langserver.nix
 
     # jj configuration
     (import ./jj.nix {
@@ -127,6 +120,7 @@
       inherit
         pkgs
         lib
+        helpers
         config
         ;
     })
@@ -145,5 +139,8 @@
 
     # T3 Code configuration
     ./t3code
+
+    # Vite+ prefers the dev shell's Node.js and package managers
+    ./vite-plus.nix
   ];
 }
