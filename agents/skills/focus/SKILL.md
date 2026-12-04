@@ -1,17 +1,19 @@
 ---
 name: focus
-description: Marks the main task of the current cmux workspace with an Eisenhower quadrant colour, pin and goal description, chosen by the user in one question screen. Use for `/focus [goal]` or priority declarations such as "マスト", "今日中", "これに集中したい", "最優先".
+description: Marks the main task of the current T3 Code thread with an Eisenhower quadrant colour, pin and goal, chosen by the user in one question screen. Use for `/focus [goal]` or priority declarations such as "マスト", "今日中", "これに集中したい", "最優先".
 ---
 
 # Focus
 
-The marker lives on the caller's cmux workspace: a colour and pin for the
-quadrant, and `ゴール: <goal>` as the first line of the description. It is a
-sidebar marker for the user; nothing reads it back during the session.
+The marker is for the user's sidebar; nothing reads it back during the session.
+It lives on the caller's T3 Code thread: its pin and its title,
+`<emoji> <goal>`.
+
+Outside T3 Code (`$T3CODE_THREAD_ID` unset), say that focus needs T3 Code and
+stop.
 
 Importance is the user's call, so do not infer the quadrant — the user picks
-it. Outside cmux (`$CMUX_WORKSPACE_ID` unset), say that focus needs cmux and
-stop.
+it.
 
 ## Step 1: Draft goal candidates
 
@@ -27,28 +29,28 @@ One AskUserQuestion call with two single-select questions, no previews and no
 
 1. Quadrant — four options in this order, each described by what it applies:
 
-   | Label    | Description                          |
-   | -------- | ------------------------------------ |
-   | DO       | 緊急かつ重要: 赤 (#E74C3C)・ピン留め |
-   | PLAN     | 重要のみ: 緑 (#2ECC71)               |
-   | DELEGATE | 緊急のみ: 黄 (#F1C40F)               |
-   | DROP     | どちらでもない: 灰 (#95A5A6)         |
+   | Label    | Description                   |
+   | -------- | ----------------------------- |
+   | DO       | 緊急かつ重要: 🔴 赤・ピン留め |
+   | PLAN     | 重要のみ: 🟢 緑               |
+   | DELEGATE | 緊急のみ: 🟡 黄               |
+   | DROP     | どちらでもない: ⚪ 灰         |
 
 2. Goal — the drafted candidates as options. The user types their own through
    "Other".
 
 ## Step 3: Apply
 
-Run one command with the chosen quadrant and goal, quoting the goal:
+With the `t3-code` MCP tools on this thread (omit `threadId`):
 
-```bash
-claude-focus set DO 'PR #55 をマージ可能にする'
-```
+1. `t3_thread_update` with `action: "rename"` and
+   `title: "🔴 PR #55 をマージ可能にする"`. The prefix is the quadrant's emoji
+   and one space — `unfocus` matches it exactly.
+2. `t3_thread_organize` with `pin` for DO and `unpin` otherwise, so a quadrant
+   change drops an old pin.
 
-It sets the colour and pin state, makes `ゴール: <goal>` the description's first
-line while keeping the user's own lines below it, then reads the workspace back
-and fails if anything did not take. Report its error rather than retrying by
-hand.
+Check that the rename result echoes the new title. If either call fails, report
+which part did not apply rather than retrying by hand.
 
 ## Step 4: Report
 
