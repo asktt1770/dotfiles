@@ -1,6 +1,6 @@
 # Deep-merges `t3code.settings` from personal.nix into T3 Code's settings.json
 # after the upstream-tracked home module has written its own, so that module
-# stays identical to upstream. Its settings are a `let` binding rather than an
+# stays identical to upstream, and installs the fork's themes from `themes/`. Its settings are a `let` binding rather than an
 # option, so they cannot be overridden at evaluation time.
 _:
 let
@@ -23,6 +23,16 @@ in
         fi
         chmod 644 "$TEMP_FILE"
         mv "$TEMP_FILE" "$SETTINGS_FILE"
+      '';
+
+      # T3 Code skips symlinked theme files, so the themes are copied rather
+      # than linked with home.file.
+      home.activation.installPersonalT3codeThemes = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+        THEMES_DIR="$HOME/.t3/userdata/themes"
+        mkdir -p "$THEMES_DIR"
+        for theme in ${./themes}/*.json; do
+          install -m 644 "$theme" "$THEMES_DIR/$(basename "$theme")"
+        done
       '';
     };
 }

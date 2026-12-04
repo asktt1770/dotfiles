@@ -45,7 +45,8 @@ With the `t3-code` MCP tools on this thread (omit `threadId`):
 
 1. `t3_thread_update` with `action: "rename"` and
    `title: "🔴 PR #55 をマージ可能にする"`. The prefix is the quadrant's emoji
-   and one space — `unfocus` matches it exactly.
+   and one space — `unfocus` and the Focus markers theme
+   (`nix/modules/darwin/programs/t3code/themes/`) match it exactly.
 2. `t3_thread_organize` with `pin` for DO and `unpin` otherwise, so a quadrant
    change drops an old pin.
 
