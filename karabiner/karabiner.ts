@@ -17,6 +17,10 @@ const ifLine = k.ifApp({
 	bundle_identifiers: ['^jp\\.naver\\.line\\.mac$'],
 });
 
+const ifT3Code = k.ifApp({
+	bundle_identifiers: ['^com\\.t3tools\\.t3code$'],
+});
+
 /**
  * Send on Shift+Enter, newline on Enter — the inverse of these chat apps'
  * defaults, so a half-written message survives a reflexive Enter.
@@ -56,6 +60,7 @@ const buildRules = () => [
 	exchangeEnterAndShiftEnter(ifTelegram, 'Telegram'),
 	exchangeEnterAndShiftEnter(ifDiscord, 'Discord'),
 	exchangeEnterAndShiftEnter(ifLine, 'LINE'),
+	exchangeEnterAndShiftEnter(ifT3Code, 'T3 Code'),
 
 	k.rule('Tap CMD to toggle Kana/Eisuu', devices.ifNotSelfMadeKeyboard).manipulators([
 		k.withMapper<k.ModifierKeyCode, k.JapaneseKeyCode>({
