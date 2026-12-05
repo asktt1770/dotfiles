@@ -369,7 +369,7 @@ gd origin/main...HEAD
 | `address-pr-review`       | PRレビュー指摘を適用                     |
 | `japanese-summary`        | セッションを日本語で要約                 |
 | `done`                    | セッションを閉じてよいか判定             |
-| `focus` / `unfocus`       | T3 Code スレッドに優先度と目標を表示     |
+| `anchor` / `unanchor`     | T3 Code スレッドに目標を固定し脱線を防ぐ |
 | `research`                | Codex に調査を委譲して検証               |
 | `ask-other-agent`         | 他ベンダーCLIに質問                      |
 | `review-loop`             | 他ベンダーのモデルが承認するまでレビュー |
