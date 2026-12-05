@@ -22,9 +22,6 @@
     extraCasks = [
       "alt-tab"
       "brave-browser"
-      # Upstream dropped cmux for Ghostty + T3 Code; kept here to use alongside
-      # T3 Code while migrating to it.
-      "cmux"
       "y3owk1n/tap/neru"
       "stats"
       "tailscale-app"

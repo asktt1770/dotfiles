@@ -1,28 +1,27 @@
 ---
 name: unfocus
-description: Clears the main-task marker the `focus` skill set on the current cmux workspace (pin, colour, goal description). Use for `/unfocus` or when the user says the goal is done or dropped.
+description: Clears the main-task marker the `focus` skill set on the current T3 Code thread (pin, colour, goal). Use for `/unfocus` or when the user says the goal is done or dropped.
 ---
 
 # Unfocus
 
-Undo what the `focus` skill applied to the caller's cmux workspace. Outside cmux
-(`$CMUX_WORKSPACE_ID` unset), say there is nothing to clear and stop.
+Undo what the `focus` skill applied. Outside T3 Code (`$T3CODE_THREAD_ID`
+unset), say there is nothing to clear and stop.
 
-1. Run one command:
+With the `t3-code` MCP tools on this thread (omit `threadId`):
 
-   ```bash
-   claude-focus clear
-   ```
+1. Read the current title with `t3_thread_read` on `$T3CODE_THREAD_ID`, since
+   the user may have renamed the thread. If it starts with a quadrant prefix
+   (`🔴 `, `🟢 `, `🟡 ` or `⚪ `), `t3_thread_update` with `action: "rename"`
+   and the title without it. Otherwise leave the title alone — there is no
+   marker.
+2. `t3_thread_organize` with `unpin`, then `settle`. Settling this thread takes
+   effect when the turn ends, and any new message reactivates it.
 
-   It unpins, clears the colour and removes only the `ゴール:` line, keeping the
-   user's own lines below it (a description without that line is left alone),
-   then verifies the result. If it fails, report the error in one line and stop.
+If a call fails, report which part did not apply rather than retrying by hand.
 
-2. Reply with one line naming the cleared goal and ending with the `/exit`
-   prompt, for example:
+Reply with one line naming the cleared goal, for example:
 
-   ```text
-   ゴール「PR #55 をマージ可能にする」を外しました。/exit で終了してください
-   ```
-
-   Do not end the session yourself.
+```text
+ゴール「PR #55 をマージ可能にする」を外し、ターン終了時の Settled 移動を依頼しました
+```
