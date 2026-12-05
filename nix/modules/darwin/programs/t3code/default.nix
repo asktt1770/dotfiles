@@ -29,9 +29,9 @@ in
       # than linked with home.file.
       home.activation.installPersonalT3codeThemes = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
         THEMES_DIR="$HOME/.t3/userdata/themes"
-        mkdir -p "$THEMES_DIR"
+        run mkdir -p "$THEMES_DIR"
         for theme in ${./themes}/*.json; do
-          install -m 644 "$theme" "$THEMES_DIR/$(basename "$theme")"
+          run install -m 644 "$theme" "$THEMES_DIR/$(basename "$theme")"
         done
       '';
     };
