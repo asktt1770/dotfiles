@@ -1,13 +1,13 @@
 ---
-name: unanchor
-description: Lifts the anchor the `anchor` skill set on the current T3 Code thread (pin, colour, goal) and ends its side-quest guard. Use for `/unanchor` or when the user says the goal is done or dropped.
+name: unfocus
+description: Clears the main-task marker the `focus` skill set on the current T3 Code thread (pin, colour, goal). Use for `/unfocus` or when the user says the goal is done or dropped.
 ---
 
-# Unanchor
+# Unfocus
 
-Undo what the `anchor` skill applied and stop guarding its goal: from here the
-thread may drift freely. Outside T3 Code (`$T3CODE_THREAD_ID` unset), say there
-is nothing to lift and stop.
+Undo what the `focus` skill applied and stop watching for drift from its goal.
+Outside T3 Code (`$T3CODE_THREAD_ID`
+unset), say there is nothing to clear and stop.
 
 With the `t3-code` MCP tools on this thread (omit `threadId`):
 
@@ -21,8 +21,8 @@ With the `t3-code` MCP tools on this thread (omit `threadId`):
 
 If a call fails, report which part did not apply rather than retrying by hand.
 
-Reply with one line naming the lifted goal, for example:
+Reply with one line naming the cleared goal, for example:
 
 ```text
-ゴール「PR #55 をマージ可能にする」の錨を上げ、ターン終了時の Settled 移動を依頼しました
+ゴール「PR #55 をマージ可能にする」を外し、ターン終了時の Settled 移動を依頼しました
 ```

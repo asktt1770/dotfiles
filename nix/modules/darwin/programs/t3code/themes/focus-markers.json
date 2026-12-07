@@ -1,6 +1,6 @@
 {
 	"version": 1,
-	"name": "Anchor markers",
+	"name": "Focus markers",
 	"appearance": "dark",
 	"colors": {
 		"searchMatchBackground": "#8c6c1f",
@@ -130,5 +130,5 @@
 			"terminalScrollbarHover": "#bdbdbd"
 		}
 	},
-	"css": "[data-thread-item] [aria-label^=\"🔴 \"] { --anchor-marker: #E74C3C; }\n[data-thread-item] [aria-label^=\"🟢 \"] { --anchor-marker: #2ECC71; }\n[data-thread-item] [aria-label^=\"🟡 \"] { --anchor-marker: #F1C40F; }\n[data-thread-item] [aria-label^=\"⚪ \"] { --anchor-marker: #95A5A6; }\n[data-thread-item] [aria-label^=\"🔴 \"], [data-thread-item] [aria-label^=\"🟢 \"], [data-thread-item] [aria-label^=\"🟡 \"], [data-thread-item] [aria-label^=\"⚪ \"] { isolation: isolate; }\n[data-thread-item] [aria-label^=\"🔴 \"]::before, [data-thread-item] [aria-label^=\"🟢 \"]::before, [data-thread-item] [aria-label^=\"🟡 \"]::before, [data-thread-item] [aria-label^=\"⚪ \"]::before { content: \"\"; position: absolute; inset: 1px; z-index: -1; border-radius: inherit; pointer-events: none; box-shadow: inset 3px 0 0 var(--anchor-marker); background-color: rgb(from var(--anchor-marker) r g b / 0.13); }\n[data-thread-item] [aria-label^=\"🔴 \"]:focus-visible::before, [data-thread-item] [aria-label^=\"🟢 \"]:focus-visible::before, [data-thread-item] [aria-label^=\"🟡 \"]:focus-visible::before, [data-thread-item] [aria-label^=\"⚪ \"]:focus-visible::before { inset: 2px; }"
+	"css": "[data-thread-item] [aria-label^=\"🔴 \"] { --focus-marker: #E74C3C; }\n[data-thread-item] [aria-label^=\"🟢 \"] { --focus-marker: #2ECC71; }\n[data-thread-item] [aria-label^=\"🟡 \"] { --focus-marker: #F1C40F; }\n[data-thread-item] [aria-label^=\"⚪ \"] { --focus-marker: #95A5A6; }\n[data-thread-item] [aria-label^=\"🔴 \"], [data-thread-item] [aria-label^=\"🟢 \"], [data-thread-item] [aria-label^=\"🟡 \"], [data-thread-item] [aria-label^=\"⚪ \"] { isolation: isolate; }\n[data-thread-item] [aria-label^=\"🔴 \"]::before, [data-thread-item] [aria-label^=\"🟢 \"]::before, [data-thread-item] [aria-label^=\"🟡 \"]::before, [data-thread-item] [aria-label^=\"⚪ \"]::before { content: \"\"; position: absolute; inset: 1px; z-index: -1; border-radius: inherit; pointer-events: none; box-shadow: inset 3px 0 0 var(--focus-marker); background-color: rgb(from var(--focus-marker) r g b / 0.13); }\n[data-thread-item] [aria-label^=\"🔴 \"]:focus-visible::before, [data-thread-item] [aria-label^=\"🟢 \"]:focus-visible::before, [data-thread-item] [aria-label^=\"🟡 \"]:focus-visible::before, [data-thread-item] [aria-label^=\"⚪ \"]:focus-visible::before { inset: 2px; }"
 }
