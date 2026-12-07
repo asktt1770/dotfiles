@@ -1,13 +1,13 @@
 ---
 name: focus
-description: Marks the main task of the current T3 Code thread with an Eisenhower quadrant colour, pin and goal, chosen by the user in one question screen. Use for `/focus [goal]` or priority declarations such as "マスト", "今日中", "これに集中したい", "最優先".
+description: Marks the main task of the current T3 Code thread with an Eisenhower quadrant colour, pin and goal, chosen by the user in one question screen, then watches the thread for drift from it. Use for `/focus [goal]` or priority declarations such as "マスト", "今日中", "これに集中したい", "最優先".
 ---
 
 # Focus
 
-The marker is for the user's sidebar; nothing reads it back during the session.
-It lives on the caller's T3 Code thread: its pin and its title,
-`<emoji> <goal>`.
+The marker lives on the caller's T3 Code thread: its pin and its title,
+`<emoji> <goal>`. Once set, the goal is what the rest of the thread is checked
+against (see "Watch for drift").
 
 Outside T3 Code (`$T3CODE_THREAD_ID` unset), say that focus needs T3 Code and
 stop.
@@ -64,3 +64,19 @@ One line, for example:
 Then carry on with whatever else the user asked for in the same message.
 
 To change the goal, the user runs `/focus` again. To finish, `/unfocus`.
+
+## Watch for drift
+
+For the rest of the thread, keep it on the goal without nagging. Work that
+advances the goal, including its own next step (fixing a failing check on the
+PR it is about), stays here. For a message that would pull the thread off the
+goal:
+
+- Answerable in a line or two: answer briefly and return to the goal. Ask
+  nothing.
+- Would take several turns: use the `anchor` skill, which offers the user ways
+  to set it aside. If the user chooses to stay on it, do not ask again for that
+  topic.
+
+The watch ends with `/unfocus`, or moves to the new goal when the user runs
+`/focus` again.

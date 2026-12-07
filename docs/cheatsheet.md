@@ -370,6 +370,7 @@ gd origin/main...HEAD
 | `japanese-summary`        | セッションを日本語で要約                 |
 | `done`                    | セッションを閉じてよいか判定             |
 | `focus` / `unfocus`       | T3 Code スレッドに優先度と目標を表示     |
+| `anchor`                  | 脱線を別スレや issue に逃がす            |
 | `research`                | Codex に調査を委譲して検証               |
 | `ask-other-agent`         | 他ベンダーCLIに質問                      |
 | `review-loop`             | 他ベンダーのモデルが承認するまでレビュー |

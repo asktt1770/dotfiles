@@ -5,7 +5,8 @@ description: Clears the main-task marker the `focus` skill set on the current T3
 
 # Unfocus
 
-Undo what the `focus` skill applied. Outside T3 Code (`$T3CODE_THREAD_ID`
+Undo what the `focus` skill applied and stop watching for drift from its goal.
+Outside T3 Code (`$T3CODE_THREAD_ID`
 unset), say there is nothing to clear and stop.
 
 With the `t3-code` MCP tools on this thread (omit `threadId`):
