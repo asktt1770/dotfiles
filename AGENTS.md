@@ -21,6 +21,7 @@ Local changes to `nix/modules/home/programs/codex/default.nix` may contain priva
 ## Layout Notes
 
 - `personal.nix` is the single source of truth for everything fork-specific: username, GitHub ID, extra Homebrew casks, the full masApps list and T3 Code setting overrides. `nix/flake/constants.nix` reads the username from it and `nix/modules/darwin/personal.nix` applies the rest, so no upstream-tracked file needs editing to personalise this checkout.
+- To customise something, prefer `personal.nix` or a fork-only module over editing an upstream-tracked file: every such edit can conflict on the next upstream sync.
 - `flake.nix` holds only inputs; the outputs live in `nix/flake/` as flake-parts modules (`constants.nix`, `hosts/`, `apps/`, `formatter.nix`).
 - `agents/AGENTS.md` is the single global instruction file for every agent; its sections live in `agents/shared/`. Claude Code reads it as `~/.config/claude/CLAUDE.md` (user-scope memory is only read under that name) and resolves the `@` imports; Codex gets the same file with the fragments concatenated at switch time. Skills live in `agents/skills/`. Use the `edit-skills` skill before editing any of them.
 - The root `CLAUDE.md` is a symlink to this file. Upstream dropped its copy and relies on the built-in [`agents-md`](https://github.com/anthropics/claude-code/tree/main/mods/agents-md) plugin to load `AGENTS.md` as project instructions; the symlink keeps the instructions loading here without depending on that plugin being enabled.
@@ -86,6 +87,29 @@ value comes from `personal.nix`.
 Note that upstream renaming or adding a workflow file resurfaces it as a new,
 active workflow — re-check `gh workflow list --all` after a large sync.
 
+## GitHub Actions: Upstream Sync
+
+`upstream-sync.yaml` and `.github/scripts/upstream-sync.nu` are fork-only.
+Every Monday they merge `upstream/main` into `main` on a
+`chore/upstream-sync-YYYY-MM-DD` branch and open a PR. Conflicts go to a
+restricted Claude Code session first; only when it fails do they become an
+issue titled "Upstream sync has conflicts", resolved locally. The PR or issue
+lists the upstream changes to review first, the conflicts Claude resolved, and
+the upstream files this fork edits directly (`personal.nix` candidates).
+
+- Claude gets only file read and edit tools confined to the checkout, no
+  project settings or hooks, and no GitHub token. The script rejects its result
+  if it touched any file outside the conflicts, left a marker, or wrote out its
+  own token.
+- An open sync PR holding only the bot's merge commit is closed and replaced by
+  a fresh one; a sync PR with any other commit makes the run skip.
+- Secrets live in the `upstream-sync` environment, which admits only `main`:
+  `UPSTREAM_SYNC_TOKEN`, a fine-grained PAT scoped to this repository with
+  Contents, Pull requests, Issues and Workflows write, and
+  `CLAUDE_CODE_OAUTH_TOKEN` from `claude setup-token`. When either expires, the
+  run fails.
+- Merge sync PRs with a merge commit, never squash or rebase.
+
 ## Worktree Workflow
 
 When starting actual implementation work (not consultation or research), work
@@ -103,8 +127,10 @@ inside a dedicated git worktree — never edit files directly on `main`.
   `Git tree ... is dirty` warning is expected, not an error.
 - **Applying** (`nix run .#switch`): the user runs this (needs sudo) inside the
   worktree directory. Only one branch's config can be live at a time.
-- **Finishing**: push → PR → CI → review → squash merge. Call `ExitWorktree`
-  only when the user asks.
+- **Finishing**: push → PR → CI → review → squash merge with
+  `gh pr merge --squash --admin`: main requires an approval that only the
+  admin may bypass, so a workflow cannot merge a PR on its own. Call
+  `ExitWorktree` only when the user asks.
 
 ## System Info
 

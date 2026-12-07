@@ -1,0 +1,73 @@
+name: 'Fork: Upstream sync'
+
+on:
+  schedule:
+    - cron: '17 0 * * 1'
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  sync:
+    runs-on: ubuntu-26.04-arm
+    # The environment admits only main, so workflows that upstream changes on
+    # a sync branch cannot read its secrets.
+    environment: upstream-sync
+    permissions:
+      contents: read
+      pull-requests: read
+    timeout-minutes: 60
+    env:
+      GH_REPO: ${{ github.repository }}
+      UPSTREAM_URL: https://github.com/ryoppippi/dotfiles.git
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: ./.github/actions/setup-nix
+
+      - uses: hustcer/setup-nu@1b8faed9a8ff673c8ce0beae243e0b72d0787241 # v3.30
+        with:
+          version: '0.114.1'
+
+      # Everything later steps execute comes from main as checked out here:
+      # after the merge the working tree holds unvetted upstream content,
+      # including its flake.lock and anything Claude edits.
+      - name: Install tools from main
+        run: |
+          nix profile install --inputs-from . nixpkgs#mergiraf llm-agents#claude-code
+          cp .github/scripts/upstream-sync.nu "$RUNNER_TEMP/upstream-sync.nu"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898283+github-actions[bot]@users.noreply.github.com'
+          git config merge.conflictstyle zdiff3
+          git config merge.mergiraf.name mergiraf
+          git config merge.mergiraf.driver 'mergiraf merge --git %O %A %B -s %S -x %X -y %Y -p %P -l %L'
+
+      - name: Merge upstream
+        id: prepare
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: nu --no-config-file "$RUNNER_TEMP/upstream-sync.nu" prepare
+
+      - name: Resolve conflicts with Claude
+        if: steps.prepare.outputs.state == 'conflict'
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+        run: nu --no-config-file "$RUNNER_TEMP/upstream-sync.nu" resolve
+
+      # GITHUB_TOKEN can neither push changes under .github/workflows/ nor
+      # open a PR that triggers CI, and upstream merges routinely need both.
+      # Publish also runs when resolve failed, so the conflicts reach an issue.
+      - name: Publish
+        if: ${{ !cancelled() && (steps.prepare.outputs.state == 'clean' || steps.prepare.outputs.state == 'conflict') }}
+        env:
+          GH_TOKEN: ${{ secrets.UPSTREAM_SYNC_TOKEN }}
+        run: nu --no-config-file "$RUNNER_TEMP/upstream-sync.nu" publish

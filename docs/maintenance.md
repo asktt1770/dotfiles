@@ -63,10 +63,24 @@ abbr --add 短縮形 "展開後のコマンド"
 
 ---
 
-## upstream との同期（月次 sync 手順書）
+## upstream との同期
 
 ryoppippi/dotfiles の変更を取り込む定例作業。再fork で共通祖先を持つ状態から始めたので
 `git merge upstream/main` が機能し、mergiraf + rerere が衝突を吸収する。
+
+> **自動化**: `.github/workflows/upstream-sync.yaml` が毎週月曜 09:17 (JST) にマージを試す。
+>
+> - 衝突なし → `chore/upstream-sync-YYYY-MM-DD` の PR ができる
+> - 衝突あり → CI の Claude（ファイルの読み書きだけ・トークンなし）が解決して PR を作る。PR の「Conflicts Claude resolved」の各ファイルを `git show --remerge-diff` で確認する
+> - Claude が解決できなかった／ほかのファイルに触った → Issue「Upstream sync has conflicts」。下の手順で手元で解決する（エージェントに Issue を渡してもよい）
+> - どの場合も、本文の「Review first」を読んでから **merge commit で**マージし、`nix run .#switch`
+> - 前回の PR が bot のコミットだけで残っていれば、閉じて最新で作り直す。自分のコミットを足した PR があればその週はスキップ
+> - 「personal.nix candidates」は upstream のファイルを直接いじっている箇所。移せるものは personal.nix か fork 専用 module へ
+> - 手動実行: `gh workflow run 'Fork: Upstream sync'`
+> - Secret は Environment `upstream-sync` に置く。期限切れで失敗したら作り直して登録し直す
+>   - `UPSTREAM_SYNC_TOKEN`（fine-grained PAT）: `gh secret set UPSTREAM_SYNC_TOKEN --env upstream-sync`
+>   - `CLAUDE_CODE_OAUTH_TOKEN`（`claude setup-token`）: `gh secret set CLAUDE_CODE_OAUTH_TOKEN --env upstream-sync`
+> - main は承認 1 件必須（admin のみ迂回可）。upstream が仕込んだ workflow が PR を勝手にマージできないようにするため。マージは `gh pr merge --admin`
 
 > **頻度の方針**: 週次〜隔週の軽いタスクで回す。upstream の churn は約7割が
 > renovate/nix-updater の bot bump なので、追従の必要性は低い。重要なのは「頻度」より
