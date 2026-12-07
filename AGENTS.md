@@ -21,6 +21,7 @@ Local changes to `nix/modules/home/programs/codex/default.nix` may contain priva
 ## Layout Notes
 
 - `personal.nix` is the single source of truth for everything fork-specific: username, GitHub ID, extra Homebrew casks, the full masApps list and T3 Code setting overrides. `nix/flake/constants.nix` reads the username from it and `nix/modules/darwin/personal.nix` applies the rest, so no upstream-tracked file needs editing to personalise this checkout.
+- To customise something, prefer `personal.nix` or a fork-only module over editing an upstream-tracked file: every such edit can conflict on the next upstream sync.
 - `flake.nix` holds only inputs; the outputs live in `nix/flake/` as flake-parts modules (`constants.nix`, `hosts/`, `apps/`, `formatter.nix`).
 - `agents/AGENTS.md` is the single global instruction file for every agent; its sections live in `agents/shared/`. Claude Code reads it as `~/.config/claude/CLAUDE.md` (user-scope memory is only read under that name) and resolves the `@` imports; Codex gets the same file with the fragments concatenated at switch time. Skills live in `agents/skills/`. Use the `edit-skills` skill before editing any of them.
 - The root `CLAUDE.md` is a symlink to this file. Upstream dropped its copy and relies on the built-in [`agents-md`](https://github.com/anthropics/claude-code/tree/main/mods/agents-md) plugin to load `AGENTS.md` as project instructions; the symlink keeps the instructions loading here without depending on that plugin being enabled.
