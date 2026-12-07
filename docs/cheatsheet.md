@@ -360,32 +360,32 @@ gd origin/main...HEAD
 
 出典: `agents/skills/`（agent-skills-nix 経由で管理）
 
-| スキル                    | 用途                                      |
-| ------------------------- | ----------------------------------------- |
-| `commit`                  | Conventional Commits でコミット作成       |
-| `create-pr`               | ブランチ作成 → コミット → PR作成          |
-| `fix-ci`                  | CI失敗を自動診断・修正                    |
-| `merge-main`              | main ブランチをマージ                     |
-| `address-pr-review`       | PRレビュー指摘を適用                      |
-| `japanese-summary`        | セッションを日本語で要約                  |
-| `done`                    | セッションを閉じてよいか判定              |
-| `focus` / `unfocus`       | T3 Code スレッドに優先度と目標を表示      |
-| `anchor`                  | 脱線を別スレや issue に逃がして本流を守る |
-| `research`                | Codex に調査を委譲して検証                |
-| `ask-other-agent`         | 他ベンダーCLIに質問                       |
-| `review-loop`             | 他ベンダーのモデルが承認するまでレビュー  |
-| `t3-delegate`             | T3 Code で子スレッドに委譲                |
-| `worktree`                | git-wt で worktree と PR を管理           |
-| `clean-storage`           | ディスク容量をまとめて解放                |
-| `report-upstream-bug`     | 最小再現を作り upstream に報告            |
-| `missing-tools`           | 不足ツールの検出                          |
-| `nix-github-rate-limit`   | Nix の GitHub レート制限対処              |
-| `react-server-components` | RSC ガイド                                |
-| `tdd`                     | テスト駆動開発                            |
-| `typescript`              | TypeScript スタイル                       |
-| `vitest`                  | Vitest テスト                             |
-| `useeffect`               | React useEffect 削減                      |
-| `edit-skills`             | スキル・共通指示の作成と保守              |
+| スキル                    | 用途                                     |
+| ------------------------- | ---------------------------------------- |
+| `commit`                  | Conventional Commits でコミット作成      |
+| `create-pr`               | ブランチ作成 → コミット → PR作成         |
+| `fix-ci`                  | CI失敗を自動診断・修正                   |
+| `merge-main`              | main ブランチをマージ                    |
+| `address-pr-review`       | PRレビュー指摘を適用                     |
+| `japanese-summary`        | セッションを日本語で要約                 |
+| `done`                    | セッションを閉じてよいか判定             |
+| `focus` / `unfocus`       | T3 Code スレッドに優先度と目標を表示     |
+| `anchor`                  | 脱線を別スレや issue に逃がす            |
+| `research`                | Codex に調査を委譲して検証               |
+| `ask-other-agent`         | 他ベンダーCLIに質問                      |
+| `review-loop`             | 他ベンダーのモデルが承認するまでレビュー |
+| `t3-delegate`             | T3 Code で子スレッドに委譲               |
+| `worktree`                | git-wt で worktree と PR を管理          |
+| `clean-storage`           | ディスク容量をまとめて解放               |
+| `report-upstream-bug`     | 最小再現を作り upstream に報告           |
+| `missing-tools`           | 不足ツールの検出                         |
+| `nix-github-rate-limit`   | Nix の GitHub レート制限対処             |
+| `react-server-components` | RSC ガイド                               |
+| `tdd`                     | テスト駆動開発                           |
+| `typescript`              | TypeScript スタイル                      |
+| `vitest`                  | Vitest テスト                            |
+| `useeffect`               | React useEffect 削減                     |
+| `edit-skills`             | スキル・共通指示の作成と保守             |
 
 ---
 
