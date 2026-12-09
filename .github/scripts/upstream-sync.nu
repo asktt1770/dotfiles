@@ -394,6 +394,7 @@ def "main resolve" [] {
     let prompt = $RESOLVE_PROMPT | str replace "FILES" (bullet-list $state.conflicts)
     let run = (
         ^claude --print --restricted --strict-mcp-config
+            --model fable
             --tools Read,Edit,Glob,Grep
             --permission-mode acceptEdits
             --permission-prompts none
