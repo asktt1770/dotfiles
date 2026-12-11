@@ -63,6 +63,9 @@
     # fork signs in to ~/.config/claude only.
     providerInstances = {
       claudeAgent.displayName = "Claude";
+      # T3 Code runs claude non-interactively, where Claude in Chrome ignores
+      # its "Enabled by default" setting and turns on only with --chrome.
+      claudeAgent.config.launchArgs = "--chrome";
       claudePersonal0.enabled = false;
       claudePersonal1.enabled = false;
     };
