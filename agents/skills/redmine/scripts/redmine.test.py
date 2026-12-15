@@ -59,6 +59,12 @@ class FakeRedmine(http.server.BaseHTTPRequestHandler):
             return self.reply(200, {"issue": self.issues[issue_id]})
         if path == "/users/current.json":
             return self.reply(200, {"user": {"id": 7}})
+        if path == "/projects.json":
+            return self.reply(200, {"projects": [{"id": 3, "identifier": "team", "name": "Team", "description": "Shared"}]})
+        if path == "/projects/team.json":
+            return self.reply(200, {"project": {"id": 3, "identifier": "team"}})
+        if path == "/search.json":
+            return self.reply(200, {"results": [{"title": "Task #1 (New): Parent", "url": "/issues/1", "datetime": "2026-12-01T00:00:00Z"}]})
         if path == "/trackers.json":
             return self.reply(200, {"trackers": [{"id": 1, "name": "Bug"}, {"id": 2, "name": "Task"}]})
         if path.startswith("/attachments/download/"):
@@ -85,7 +91,7 @@ class FakeRedmine(http.server.BaseHTTPRequestHandler):
             new_id = max(self.issues) + 1
             self.issues[new_id] = {"id": new_id, **fields}
             created = {"id": new_id}
-            if fields["subject"] != "Orphan":
+            if fields["subject"] != "Orphan" and "parent_issue_id" in fields:
                 created["parent"] = {"id": fields["parent_issue_id"]}
             return self.reply(201, {"issue": created})
         self.reply(404, b"")
@@ -96,6 +102,8 @@ class FakeRedmine(http.server.BaseHTTPRequestHandler):
         if not self.authorised():
             return
         issue_id = int(self.path.removeprefix("/issues/").removesuffix(".json"))
+        if "done_ratio" in body["issue"] and body["issue"]["done_ratio"] != 55:
+            self.issues[issue_id]["done_ratio"] = body["issue"]["done_ratio"]
         status_id = body["issue"].get("status_id")
         if status_id is not None:
             status = next(s for s in self.issues[issue_id]["allowed_statuses"] if s["id"] == status_id)
@@ -111,6 +119,7 @@ def issue_fixture() -> dict:
         "project": {"id": 3, "name": "Project"},
         "tracker": {"id": 2, "name": "Task"},
         "status": {"id": 1, "name": "New"},
+        "done_ratio": 0,
         "priority": {"id": 2, "name": "Normal"},
         "author": {"id": 7, "name": "Me"},
         "subject": "Parent",
@@ -148,7 +157,7 @@ class RedmineScriptTest(unittest.TestCase):
         security = bin_dir / "security"
         security.write_text(FAKE_SECURITY)
         security.chmod(0o755)
-        self.env = {**os.environ, "PATH": f"{bin_dir}:{os.environ['PATH']}", "FIXTURE_PORT": str(self.port)}
+        self.env = {**os.environ, "PATH": f"{bin_dir}:{os.environ['PATH']}", "FIXTURE_PORT": str(self.port), "XDG_STATE_HOME": str(Path(self.tmp.name, "state"))}
 
     def tearDown(self):
         self.server.shutdown()
@@ -199,6 +208,49 @@ class RedmineScriptTest(unittest.TestCase):
         self.assertEqual(self.handler.issues[2]["tracker_id"], 1)
         result = self.run_script("create", f"{self.base}/issues/1", "--subject", "Child", "--tracker", "Nope")
         self.assertIn("Unknown tracker: Nope", result.stderr)
+
+    def test_create_top_level_issue_in_a_project(self):
+        result = self.run_script("create", f"{self.base}/projects/team", "--subject", "Fresh")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout.strip(), f"{self.base}/issues/2")
+        posted = next(body for method, _, body in self.handler.requests if method == "POST")
+        self.assertEqual(posted["issue"], {"project_id": 3, "assigned_to_id": 7, "subject": "Fresh", "description": ""})
+
+    def test_create_rejects_other_urls(self):
+        result = self.run_script("create", self.base, "--subject", "Fresh")
+        self.assertIn("Not a Redmine issue or project URL", result.stderr)
+
+    def test_servers_lists_servers_reached_with_a_key(self):
+        self.assertEqual(self.run_script("servers").stdout.strip(), "[]")
+        self.run_script("issue", "http://127.0.0.1:1/issues/1")
+        self.run_script("issue", f"{self.base}/issues/1")
+        self.run_script("comment", f"{self.base}/issues/1", "Hi")
+        self.assertEqual(self.run_script("servers").stdout.strip(), f"- {self.base}")
+
+    def test_unwritable_server_registry_does_not_block_a_link(self):
+        blocker = Path(self.tmp.name, "file")
+        blocker.write_text("")
+        self.env["XDG_STATE_HOME"] = str(blocker)
+        result = self.run_script("issue", f"{self.base}/issues/1")
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_projects_and_search(self):
+        result = self.run_script("projects", self.base)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn(f"url: {self.base}/projects/team", result.stdout)
+        result = self.run_script("search", f"{self.base}/", "sync", "progress")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("Task #1 (New): Parent", result.stdout)
+        query = self.handler.requests[-1][1]
+        self.assertIn("q=sync+progress", query)
+        self.assertNotIn("open_issues", query)
+
+    def test_progress_sets_and_detects_derived_ratio(self):
+        result = self.run_script("progress", f"{self.base}/issues/1", "40")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.handler.requests[-2], ("PUT", "/issues/1.json", {"issue": {"done_ratio": 40, "notes": ""}}))
+        result = self.run_script("progress", f"{self.base}/issues/1", "55")
+        self.assertIn("is at 40%", result.stderr)
 
     def test_comment(self):
         result = self.run_script("comment", f"{self.base}/issues/1", "Hello")
