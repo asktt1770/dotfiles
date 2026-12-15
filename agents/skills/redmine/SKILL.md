@@ -29,6 +29,8 @@ Post in the issue's language, short and factual, as the work moves:
 - PR opened: a comment with its link.
 - Work complete (merged, when it goes through a PR): the resolved status with a summary.
 
+An issue set to the resolved status also gets `progress` 100.
+
 Never set a closed or rejected status (a person confirms those), change assignee, dates or priority, delete anything, or touch issues other than the linked one and subtasks filed here. Keep secrets and anything that must not leave the repository out of Redmine.
 
 If the script reports a missing Keychain item, give the user the registration command it printed and stop; the key is theirs to enter. Never read or print the key.
