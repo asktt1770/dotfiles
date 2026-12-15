@@ -32,6 +32,7 @@ either.
 Check each repository this conversation edited. Skip this step when it edited none.
 
 - **Worktree or feature branch this session owns:** check the whole branch for uncommitted changes, unpushed commits, the PR state, and CI.
+- **Redmine issue linked to the branch** (`git config branch.<branch>.redmine`): check that its status and latest comment match where the work stands, and bring it up to date with the `redmine` skill.
 - **Shared branch such as `main`:** report only the paths this conversation changed. Other changes and commits there belong to other sessions.
 
 Never use `git log` on a shared branch to work out what this session did, because
