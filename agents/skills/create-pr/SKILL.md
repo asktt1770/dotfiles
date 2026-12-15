@@ -38,5 +38,6 @@ independent work into separate PRs; stack only work that depends on another PR.
    - Stacked PRs (when asked, or the branch is already stacked): use the
      `gh-stack` skill, verifying parent-child ancestry, and report every PR URL
      from bottom to top.
-7. Report the PR URL. Don't call it ready until checks and review feedback have
+7. If the branch has a Redmine issue (`git config branch.<branch>.redmine`), record the PR there with the `redmine` skill.
+8. Report the PR URL. Don't call it ready until checks and review feedback have
    been looked at; to watch them, use the `babysit-pr` skill.
