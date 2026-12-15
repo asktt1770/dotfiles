@@ -22,6 +22,7 @@
     extraCasks = [
       "alt-tab"
       "brave-browser"
+      "drawio"
       "y3owk1n/tap/neru"
       "stats"
       "tailscale-app"
