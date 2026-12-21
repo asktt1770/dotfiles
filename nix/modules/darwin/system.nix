@@ -328,6 +328,7 @@ in
       "ardia-browser/tap"
       "arto-app/tap"
       "dupinapp/tap"
+      "x-ryoppippi/tap"
     ];
 
     brews = [
@@ -337,7 +338,6 @@ in
     casks = [
       "1password"
       "anomalyco/tap/hex"
-      "arc"
       "ardia-browser/tap/ardia"
       "arto-app/tap/arto"
       "audacity"
@@ -355,9 +355,11 @@ in
       "google-drive"
       "grok-bot"
       "karabiner-elements"
+      "x-ryoppippi/tap/nicol"
       "ollama-app"
       "openvpn-connect"
       "orbstack"
+      "x-ryoppippi/tap/patchbay@nightly"
       "raycast"
       "steam"
       "t3-code@nightly"
@@ -392,7 +394,6 @@ in
       "TestFlight" = 899247664;
       "The Unarchiver" = 425424353;
       "Userscripts" = 1463298887;
-      "Velja" = 1607635845;
       "WhatsApp" = 310633997;
       "uBlacklist for Safari" = 1547912640;
     };

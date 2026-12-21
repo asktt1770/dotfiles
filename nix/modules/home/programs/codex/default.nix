@@ -17,54 +17,25 @@ let
   # requirement then names the certificate rather than a per-build hash.
   codex = pkgs.llm-agents.codex;
   codexSignedDir = "${config.xdg.dataHome}/codex-signed";
-  codexSigningIdentity = "Apple Development: Ryotaro Kimura (24NNYUUHGN)";
-  codexBinaries = [
-    "codex"
-    "codex-code-mode-host"
-    "logs_client"
-  ];
+  signCodex = import ./sign.nix {
+    inherit pkgs;
+    directory = codexSignedDir;
+  };
   # Points at the signed copy. Linking `share` keeps the shell completions and
   # roots the original package, whose ripgrep and libraries the copy still uses.
   codexSigned = pkgs.runCommand "codex-signed-${codex.version}" { meta.mainProgram = "codex"; } ''
     mkdir -p $out/bin
-    ${lib.concatMapStrings (bin: ''
-      ln -s ${lib.escapeShellArg "${codexSignedDir}/bin/${bin}"} $out/bin/${bin}
-    '') codexBinaries}
+    for bin in ${codex}/libexec/codex/bin/*; do
+      ln -s ${lib.escapeShellArg codexSignedDir}/bin/"$(basename "$bin")" $out/bin/
+    done
     ln -s ${codex}/share $out/share
   '';
 
   nu = lib.getExe pkgs.nushell;
 
   # Codex has no import mechanism, so ~/.codex/AGENTS.md is generated at switch
-  # time from the shared entry point: its `@` imports — which only Claude Code
-  # resolves — are dropped and the fragments they name are appended instead.
-  sharedFragments = [
-    ../../../../../agents/shared/tools.md
-    ../../../../../agents/shared/nix.md
-    ../../../../../agents/shared/code-comments.md
-    ../../../../../agents/shared/command-privacy.md
-    ../../../../../agents/shared/git.md
-    ../../../../../agents/shared/delegate-work.md
-  ];
-
-  dropClaudeImports =
-    text:
-    let
-      kept = lib.filter (line: !(lib.hasPrefix "@~/.config/claude/shared/" line)) (
-        lib.splitString "\n" text
-      );
-      # Each import sits in its own paragraph, so removing them leaves a run of
-      # blank lines where the import block was.
-      squashed = lib.foldl' (
-        acc: line: if line == "" && acc != [ ] && lib.last acc == "" then acc else acc ++ [ line ]
-      ) [ ] kept;
-    in
-    lib.concatStringsSep "\n" squashed;
-
-  agentsMdText = lib.concatStringsSep "\n" (
-    [ (dropClaudeImports (builtins.readFile ../../../../../agents/AGENTS.md)) ]
-    ++ map builtins.readFile sharedFragments
-  );
+  # time from the shared entry point via ../agents-md.nix.
+  agentsMdText = import ../agents-md.nix { inherit lib; };
 
   settings = {
     model = "gpt-6.1-sol";
@@ -83,6 +54,7 @@ let
     };
 
     features = {
+      code_mode = true;
       goals = true;
       memories = true;
       multi_agent = true;
@@ -157,26 +129,7 @@ in
     # longer verifies. Without the identity (another machine) the copy stays
     # ad-hoc signed, which behaves as the store package did.
     activation.signCodex = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-      src=${codex}/libexec/codex
-      dest=${lib.escapeShellArg codexSignedDir}
-      identity=${lib.escapeShellArg codexSigningIdentity}
-      if [ "$(cat "$dest/.source" 2>/dev/null)" != "$src" ] \
-        || ! /usr/bin/codesign --verify --strict "$dest/bin/codex" 2>/dev/null; then
-        mkdir -p "$(dirname "$dest")"
-        tmp=$(mktemp -d "$dest.XXXXXX")
-        cp -R "$src/." "$tmp/"
-        chmod -R u+w "$tmp"
-        if /usr/bin/security find-identity -v -p codesigning | grep -qF "\"$identity\""; then
-          for bin in ${lib.escapeShellArgs codexBinaries}; do
-            /usr/bin/codesign --force --sign "$identity" "$tmp/bin/$bin"
-          done
-        else
-          echo "signCodex: signing identity '$identity' not found; keeping the ad-hoc signature" >&2
-        fi
-        echo "$src" > "$tmp/.source"
-        rm -rf "$dest"
-        mv "$tmp" "$dest"
-      fi
+      ${lib.getExe signCodex}
     '';
 
     # merge-config.nu explains why this is a merge rather than a copy: the

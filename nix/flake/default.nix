@@ -5,7 +5,7 @@ in
 {
   imports = [
     inputs.treefmt-nix.flakeModule
-    inputs.git-hooks.flakeModule
+    inputs.repo-hooks.flakeModules.default
 
     ./pkgs.nix
     ./writers.nix
@@ -37,9 +37,6 @@ in
           gh-user-stars
           gh-triage
           ;
-      }
-      // lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
-        inherit (pkgs) audio-priority-bar;
       };
     };
 }

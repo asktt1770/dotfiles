@@ -7,10 +7,12 @@ Forked from [ryoppippi/dotfiles](https://github.com/ryoppippi/dotfiles) and cust
 ## Core Commands
 
 ```bash
-git add <changed paths> && nix run .#switch  # Apply changes
-nix run .#update                             # Update dependencies
-nix run .#build                              # Test build
+git add <changed paths> && just switch  # Apply changes
+just update                            # Update dependencies
+just build                             # Test build
 ```
+
+`just --list` shows every recipe. Each wraps `nix run .#<app>` with a GitHub token from `gh`; call `nix run .#<app>` directly only where `just` is not installed yet.
 
 Nix flakes only see tracked, staged files, so `git add` is required before
 `switch`. Stage the paths you changed — never `git add -A`, `git add .`, or

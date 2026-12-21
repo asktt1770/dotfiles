@@ -1,13 +1,14 @@
 # Review inside T3 Code
 
-Follow the `t3-delegate` skill rather than shelling out to any CLI. Start every
-round as a new `delegate_task` with `role: "review"` and a new
-`clientRequestId`, carrying the brief and ledger from `SKILL.md`. Keep the
-`taskId`; the `childThreadId` is not the next round's target.
-
-From a Claude thread, delegate to the Codex provider; from a Codex thread, to
-the Claude provider. From other providers, choose Codex or Claude, respecting
-the user's provider restrictions and the live catalogue.
-
-Wait for the task's completion notice; do not poll or start a second reviewer.
-On failure, cancel the task, confirm it stopped, and restart with the ledger.
+Use `t3-delegate` with `role: "review"`. Pick a cross-vendor reviewer from
+`~/.config/agent-skills/model-notes.md` when present (default primary gate: Codex `astra` at `high` effort on
+Review #1 and `medium` on rechecks; for stateful, concurrent or cross-area
+changes, run `gemini-helium` at `high` or `xhigh` in parallel and merge
+findings into one ledger). Frame Codex `astra` prompts strictly around defensive
+functional correctness, regression safety, external API contracts and
+invariant/race verification — avoid words such as `"adversarial"`, `"exploit"`,
+`"security bypass"` or `"malicious"`, which trigger safety refusals. Tell
+reviewers to prefix any `gh` commands with `env GH_PAGER=cat` (or rely on local
+`git diff`) so PTY pagers never hang. Send the brief and ledger each round. On
+failure, cancel the task and confirm it stopped before restarting with the
+ledger.

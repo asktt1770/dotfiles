@@ -223,9 +223,8 @@ in
       # Standard ~/.agents/skills directory
       agents = {
         enable = true;
-        # Absolute: a global target's dest must not depend on the activation cwd.
-        dest = "$HOME/.agents/skills";
-        structure = "copy-tree";
+        dest = ".agents/skills";
+        structure = "link";
       };
       # Claude Code user config. Deliberately not the upstream default of
       # ${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills: CLAUDE_CONFIG_DIR comes from
@@ -244,6 +243,12 @@ in
       claude-personal-1 = {
         enable = true;
         dest = ".config/claude-personal-1/skills";
+        structure = "link";
+      };
+      # Antigravity global skills (~/.gemini/config/skills).
+      antigravity = {
+        enable = true;
+        dest = ".gemini/config/skills";
         structure = "link";
       };
     };

@@ -7,6 +7,9 @@
   fish-na,
   ...
 }:
+let
+  privateHome = ../../../../private/nix/modules/home;
+in
 {
   imports = [
     # AI tools
@@ -41,6 +44,9 @@
         dotfilesDir
         ;
     })
+
+    # Antigravity global rules (~/.gemini/config/AGENTS.md)
+    ./antigravity
 
     # GitHub CLI configuration
     (import ./gh.nix {
@@ -86,9 +92,6 @@
         ;
     })
 
-    # Cursor CLI configuration
-    ./cursor.nix
-
     # Ghostty terminal configuration
     (import ./ghostty.nix {
       inherit
@@ -125,22 +128,11 @@
         ;
     })
 
-    # OpenCode configuration
-    (import ./opencode {
-      inherit
-        pkgs
-        lib
-        config
-        ;
-    })
-
     # Pip configuration
     ./pip.nix
 
-    # T3 Code configuration
-    ./t3code
-
     # Vite+ prefers the dev shell's Node.js and package managers
     ./vite-plus.nix
-  ];
+  ]
+  ++ (if builtins.pathExists privateHome then [ (import privateHome) ] else [ ]);
 }
