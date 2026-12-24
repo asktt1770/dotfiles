@@ -68,7 +68,6 @@ let
 
     enableDeviceSupport = true;
     enableAgentDeviceAccess = true;
-    cursorKeychainUsageEnabled = true;
 
     # Labs betas. Each machine keeps its own copy, and linking only works once
     # both ends have `linkedEnvironmentsEnabled` on.
@@ -76,7 +75,7 @@ let
     linkedEnvironmentsEnabled = true;
 
     # Pinning store paths stops T3 Code from resolving agents through PATH, where
-    # self-updating installs such as ~/.local/bin/cursor-agent would shadow the
+    # self-updating installs such as ~/.local/bin/grok would shadow the
     # Nix-managed binaries.
     #
     # T3 Code rejects the whole settings.json when an instance lacks `driver`,
@@ -111,10 +110,6 @@ let
               binaryPath = "${config.home.profileDirectory}/bin/codex";
               homePath = sessionVariables.CODEX_HOME;
             };
-          };
-          cursor = {
-            displayName = "Cursor";
-            config.binaryPath = lib.getExe pkgs.llm-agents.cursor-agent;
           };
           grok = {
             displayName = "Grok";
