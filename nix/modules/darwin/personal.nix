@@ -28,4 +28,8 @@ in
     # silently, which leaves the firewall little to filter.
     allowSignedApp = false;
   };
+
+  # Host entries carry account names this public repository should not, so
+  # they stay in an untracked file beside the generated ~/.ssh/config.
+  home-manager.users.${personal.username}.programs.ssh.includes = [ "~/.ssh/config.local" ];
 }
