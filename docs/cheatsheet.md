@@ -339,7 +339,7 @@ gd origin/main...HEAD
 | ---- | ---------------------------- | -------------------------------------------- |
 | 役割 | 手元の作業（タブと分割のみ） | エージェントのスレッド・worktree・委譲を管理 |
 
-出典: `nix/modules/home/programs/ghostty.nix`, `nix/modules/home/programs/t3code/`。Ghostty から `t3o` で今のディレクトリを T3 Code で開く。
+出典: `nix/modules/home/programs/ghostty.nix`, `nix/modules/darwin/programs/t3code/`。Ghostty から `t3o` で今のディレクトリを T3 Code で開く。
 
 ### Ghostty キーバインド
 

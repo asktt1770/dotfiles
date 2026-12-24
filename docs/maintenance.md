@@ -47,19 +47,19 @@ abbr --add 短縮形 "展開後のコマンド"
 
 ### 設定ファイルの場所
 
-| 設定                          | ファイル                                                       |
-| ----------------------------- | -------------------------------------------------------------- |
-| Fish エイリアス               | `fish/config/abbrs_aliases.fish`                               |
-| Fish 関数                     | `fish/functions/`                                              |
-| Fish キーバインド             | `fish/functions/fish_user_key_bindings.fish`                   |
-| Neovim キーマップ             | `nvim/lua/config/keymaps.lua`                                  |
-| T3 Code 設定                  | `nix/modules/home/programs/t3code/`（上書きは `personal.nix`） |
-| Ghostty 設定                  | `nix/modules/home/programs/ghostty.nix`                        |
-| Git 設定                      | `nix/modules/home/programs/git/`                               |
-| Git エイリアス                | `nix/modules/home/programs/git/aliases`                        |
-| macOS システム設定 / Homebrew | `nix/modules/darwin/system.nix`                                |
-| AI ツール                     | `nix/modules/home/programs/ai-tools.nix`                       |
-| Claude skills                 | `nix/modules/home/agent-skills.nix` / `agents/skills/`         |
+| 設定                          | ファイル                                               |
+| ----------------------------- | ------------------------------------------------------ |
+| Fish エイリアス               | `fish/config/abbrs_aliases.fish`                       |
+| Fish 関数                     | `fish/functions/`                                      |
+| Fish キーバインド             | `fish/functions/fish_user_key_bindings.fish`           |
+| Neovim キーマップ             | `nvim/lua/config/keymaps.lua`                          |
+| T3 Code 設定                  | `nix/modules/darwin/programs/t3code/`                  |
+| Ghostty 設定                  | `nix/modules/home/programs/ghostty.nix`                |
+| Git 設定                      | `nix/modules/home/programs/git/`                       |
+| Git エイリアス                | `nix/modules/home/programs/git/aliases`                |
+| macOS システム設定 / Homebrew | `nix/modules/darwin/system.nix`                        |
+| AI ツール                     | `nix/modules/home/programs/ai-tools.nix`               |
+| Claude skills                 | `nix/modules/home/agent-skills.nix` / `agents/skills/` |
 
 ---
 

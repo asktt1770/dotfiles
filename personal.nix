@@ -51,24 +51,4 @@
       "WhatsApp" = 310633997;
     };
   };
-
-  # T3 Code settings.json keys deep-merged over upstream's after it writes them
-  # (see nix/modules/darwin/programs/t3code).
-  t3code.settings = {
-    # Upstream defaults to its second Claude account, which is never signed in
-    # here; claudeAgent is the ~/.config/claude profile this fork uses.
-    defaultModelSelection.instanceId = "claudeAgent";
-    branchNamePrefix = "asktt1770";
-
-    # Upstream's labels and extra profiles describe its owner's accounts; this
-    # fork signs in to ~/.config/claude only.
-    providerInstances = {
-      claudeAgent.displayName = "Claude";
-      # T3 Code runs claude non-interactively, where Claude in Chrome ignores
-      # its "Enabled by default" setting and turns on only with --chrome.
-      claudeAgent.config.launchArgs = "--chrome";
-      claudePersonal0.enabled = false;
-      claudePersonal1.enabled = false;
-    };
-  };
 }
