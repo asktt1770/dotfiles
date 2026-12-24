@@ -18,7 +18,7 @@ let
   settings = {
     defaultModelSelection = {
       instanceId = "claudeAgent";
-      model = "claude-opus-5-5";
+      model = "claude-opus-5-6";
       options = [
         {
           id = "effort";
@@ -28,7 +28,7 @@ let
     };
     fallbackModelSelection = {
       instanceId = "claudeAgent";
-      model = "claude-opus-5-5";
+      model = "claude-opus-5-6";
     };
     defaultRuntimeMode = "auto";
 
