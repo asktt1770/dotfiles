@@ -2,6 +2,7 @@
 name: create-pr
 description: Opens single or stacked pull requests. Use before creating any PR.
 ---
+
 Keep one responsibility per PR. Split independent work and stack only
 dependent changes.
 
