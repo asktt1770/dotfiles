@@ -179,6 +179,9 @@ let
     fi
   '';
   mergeSettings = mergeJson ".[0] * .[1]";
+  # Every instance pins a store path only Nix keeps alive, so the declared set
+  # replaces the file's: a merge would keep a removed instance with a dead path.
+  mergeServerSettings = mergeJson ".[0] * .[1] + { providerInstances: .[1].providerInstances }";
   # Drops the existing rules for each declared command, mirroring how T3 Code
   # lets a user rule shadow that command's defaults.
   mergeKeybindings = mergeJson "(.[1] | map(.command)) as $declared | [.[0][] | select(.command as $c | $declared | index($c) | not)] + .[1]";
@@ -208,7 +211,7 @@ in
     SETTINGS_DIR="${t3codeStateDir}"
     mkdir -p "$SETTINGS_DIR"
 
-    ${mergeSettings "settings.json" settings}
+    ${mergeServerSettings "settings.json" settings}
     ${mergeSettings "client-settings.json" clientSettings}
     ${mergeKeybindings "keybindings.json" keybindings}
     ${lib.optionalString pkgs.stdenv.hostPlatform.isDarwin (
