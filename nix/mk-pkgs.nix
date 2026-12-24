@@ -7,10 +7,8 @@ let
     nixpkgs
     nixpkgs-gifski
     llm-agents
-    nix-claude-code
     nix-bun
     bun2nix
-    gh-nippou
     t3-limits
     brew-nix
     omniwm
@@ -26,12 +24,8 @@ import nixpkgs {
     (_final: _prev: {
       llm-agents = llm-agents.packages.${system};
     })
-    (_final: _prev: {
-      _nix-claude-code = nix-claude-code;
-    })
     nix-bun.overlays.default
     bun2nix.overlays.default
-    gh-nippou.overlays.default
     (_final: _prev: {
       t3-limits = t3-limits.packages.${system}.default;
     })

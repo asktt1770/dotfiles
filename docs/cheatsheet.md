@@ -240,14 +240,14 @@ gd origin/main...HEAD
 
 ### AI ツール
 
-| 短縮               | 展開                                                  | 説明                   |
-| ------------------ | ----------------------------------------------------- | ---------------------- |
-| `cl`               | `claude`                                              | Claude Code            |
-| `clc`              | `claude --continue`                                   | **前回セッション再開** |
-| `clo` / `cls`      | `claude --model opus` / `sonnet`                      | モデル指定             |
-| `cls1`             | `claude --model sonnet[1m]`                           | **1Mコンテキスト**     |
-| `clh`              | `claude --dangerously-skip-permissions --model haiku` | 雑用を爆速で           |
-| `oc` / `cx` / `ca` | `opencode` / `codex` / `cursor-agent`                 | 他エージェント         |
+| 短縮          | 展開                                                  | 説明                   |
+| ------------- | ----------------------------------------------------- | ---------------------- |
+| `cl`          | `claude`                                              | Claude Code            |
+| `clc`         | `claude --continue`                                   | **前回セッション再開** |
+| `clo` / `cls` | `claude --model opus` / `sonnet`                      | モデル指定             |
+| `cls1`        | `claude --model sonnet[1m]`                           | **1Mコンテキスト**     |
+| `clh`         | `claude --dangerously-skip-permissions --model haiku` | 雑用を爆速で           |
+| `oc` / `cx`   | `opencode` / `codex`                                  | 他エージェント         |
 
 ### Fish キーバインド
 
@@ -339,7 +339,7 @@ gd origin/main...HEAD
 | ---- | ---------------------------- | -------------------------------------------- |
 | 役割 | 手元の作業（タブと分割のみ） | エージェントのスレッド・worktree・委譲を管理 |
 
-出典: `nix/modules/home/programs/ghostty.nix`, `nix/modules/home/programs/t3code/`。Ghostty から `t3o` で今のディレクトリを T3 Code で開く。
+出典: `nix/modules/home/programs/ghostty.nix`, `nix/modules/darwin/programs/t3code/`。Ghostty から `t3o` で今のディレクトリを T3 Code で開く。
 
 ### Ghostty キーバインド
 

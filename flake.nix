@@ -19,6 +19,8 @@
 
     flake-parts.url = "github:hercules-ci/flake-parts";
 
+    crane.url = "github:ipetkov/crane";
+
     nix-darwin = {
       url = "github:LnL7/nix-darwin";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -37,11 +39,6 @@
     };
 
     llm-agents.url = "github:numtide/llm-agents.nix";
-
-    nix-claude-code = {
-      url = "github:ryoppippi/nix-claude-code";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
 
     # nixpkgs is not followed, so the package comes from the ryoppippi.cachix.org build.
     secure-enclave-key = {
@@ -68,20 +65,8 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    git-hooks = {
-      url = "github:cachix/git-hooks.nix";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
-    gh-nippou = {
-      url = "github:ryoppippi/gh-nippou";
-      inputs = {
-        nixpkgs.follows = "nixpkgs";
-        flake-parts.follows = "flake-parts";
-        git-hooks.follows = "git-hooks";
-        treefmt-nix.follows = "treefmt-nix";
-      };
-    };
+    # nixpkgs is not followed, so hk comes from the ryoppippi.cachix.org build.
+    repo-hooks.url = "github:x-ryoppippi/repo-hooks.nix";
 
     t3-limits = {
       url = "github:ryoppippi/t3-limits";

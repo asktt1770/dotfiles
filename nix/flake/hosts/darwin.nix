@@ -1,4 +1,9 @@
-{ inputs, constants, ... }:
+{
+  inputs,
+  constants,
+  withSystem,
+  ...
+}:
 let
   inherit (inputs)
     nixpkgs
@@ -25,6 +30,9 @@ in
 {
   flake.darwinConfigurations.${username} = nix-darwin.lib.darwinSystem {
     inherit system;
+    specialArgs = {
+      inherit (inputs) crane;
+    };
 
     modules = [
       { nixpkgs.pkgs = darwinPkgs; }
@@ -101,6 +109,7 @@ in
                   inherit local-skills agentSkillsLib skillRegistry;
                   homedir = darwinHomedir;
                   inherit system;
+                  repoHooksShellHook = withSystem system ({ config, ... }: config.repo-hooks.shellHook);
                 })
 
                 (import ../../modules/darwin {
@@ -138,6 +147,12 @@ in
             };
         };
       }
-    ];
+    ]
+    ++ (
+      if builtins.pathExists ../../../private/nix/modules/darwin then
+        [ (import ../../../private/nix/modules/darwin) ]
+      else
+        [ ]
+    );
   };
 }

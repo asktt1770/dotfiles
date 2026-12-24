@@ -38,5 +38,5 @@ result
 .devenv.flake.nix
 devenv.lock
 
-# git-hooks.nix
-.pre-commit-config.yaml
+# Private overlay checkout (dotfiles-private); absent in public clones.
+/private/
