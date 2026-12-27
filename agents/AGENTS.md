@@ -3,8 +3,7 @@
 ## About Me
 
 - My name is asktt1770
-- I prefer UK English spelling in all English text
-- You can talk to me in any language, but all code-related output (commits, comments, docs, PRs) must be in English
+- Write in Japanese by default. Code-related output (commits, code comments, docs, PRs, issues) follows the repository's main language: English, with UK spelling, when that is English; Japanese otherwise
 
 ## How to Work
 
