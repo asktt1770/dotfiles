@@ -16,15 +16,17 @@ cross-vendor reviewer with no further delegation:
 - From Codex: `gemini-helium` (`high` or `xhigh`) first for thorough
   cross-file/state review; `gemini-4-neon` or `muse-ember-1.1` (`high`) as
   fallbacks.
-- Dual review (for stateful, concurrent or cross-area changes): run Codex
-  `astra` (`high` on Review #1, `medium` on rechecks) and `gemini-helium`
+- Dual review (for stateful, concurrent or cross-area changes): on Review #1, run Codex
+  `astra` (`high`) and `gemini-helium`
   (`high` or `xhigh`) in parallel and merge their findings into one ledger.
+  For rechecks, run `astra` at `medium` first. Once clean, request final
+  sign-off from `gemini-helium` at `high`.
 - High-stakes or security-sensitive changes: escalate to `claude-mythos-5-2`
   (`high`, dedicated API) alongside Codex `astra` (`high`).
 
 In T3 Code use [the review route](references/inside-t3.md). Elsewhere use
-`ask-other-agent` for read-only CLI flags with the selected family. Report
-an unavailable model without substituting another.
+the [read-only CLI flags](../telephone/references/outside-t3.md) for the
+selected family. Report an unavailable model without substituting another.
 
 ## Scope and brief
 
@@ -40,6 +42,9 @@ Ask if the paths cannot be separated.
 - Send the repository path, base SHA, diff command, scope, intent, exclusions
   and check results. Require read-only review, no commits, pushes, PR comments
   or subagents. Leave scoped files untouched while waiting.
+- Require a security check in every review and recheck. Within that round's
+  scope, assess changes to trust boundaries, permissions, input handling and
+  exposure of sensitive data.
 
 Ask for broken behaviour, affected callers, missed root causes and unnecessary
 changes. Skip style unless it hides a bug. Require `VERDICT: APPROVE` or

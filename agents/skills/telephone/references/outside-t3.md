@@ -1,11 +1,14 @@
 # Outside T3 Code
 
 Keep opinions read-only. Allow edits only for an explicit edit task.
+If only a provider is named and no local preference applies, use the latest
+Codex `luna`, Claude Code `fable` or Grok's default model.
 
 ## Codex
 
 Use `codex exec --skip-git-repo-check --ephemeral --sandbox read-only`
-with `-c service_tier=fast`. Resolve `-m` with `scripts/codex-model.nu [family]`.
+with `-c service_tier=fast`. Resolve `-m` with
+[`codex-model.nu [family]`](../scripts/codex-model.nu).
 Use `--sandbox workspace-write` for authorised edits.
 
 - Keep `model_reasoning_effort` at least `medium` and `multi_agent` enabled.

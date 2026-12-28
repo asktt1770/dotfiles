@@ -6,14 +6,15 @@ description: Use when given a URL or asked to look something up on the web, X/Tw
 ## Search
 
 Start with Codex Web Search in Codex or `WebSearch` in Claude Code.
-Delegate bulky reading to a native subagent without a browser. Keep
-verbatim material in the parent.
+Follow the global delegation rules for bulky reading. Keep the worker off
+the browser and verbatim material in the parent.
 
 - In Claude Code, when sources conflict or need independent verification,
   ask the latest Codex `luna` to use native search and return primary URLs.
 - For X search, use Grok's default model and read the URLs with `./tgrab`.
 - In T3 Code, use `t3-delegate` in plan mode for either handoff. Elsewhere
-  use `ask-other-agent` for `codex exec` or `grok -p`.
+  use the [CLI guidance](../telephone/references/outside-t3.md) for `codex exec`
+  or `grok -p`.
 - If a source is missing, choose [one fallback](references/fallbacks.md).
 
 ## Known URL
