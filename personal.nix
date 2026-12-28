@@ -23,6 +23,7 @@
       "alt-tab"
       "brave-browser"
       "drawio"
+      "hermes-desktop"
       "y3owk1n/tap/neru"
       "stats"
       "tailscale-app"
